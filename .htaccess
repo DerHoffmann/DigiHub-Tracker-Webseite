@@ -1,0 +1,4 @@
+# Zusaetzlicher Schutz: Zugangsdaten und Hilfsdateien nie ausliefern
+<FilesMatch "^(zugang\.php|.*\.(py|bat|md))$">
+    Require all denied
+</FilesMatch>

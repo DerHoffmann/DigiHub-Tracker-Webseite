@@ -20,13 +20,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist
 
 ### Download
 
-Die aktuelle Versionsnummer holt unser Webserver selbst ab. Dabei werden keine Daten von dir weitergegeben.
-
-Die Programmdateien liegen auf unserer Nextcloud. Erst wenn du auf einen Download klickst, verbindet sich dein Browser damit. Dabei werden technische Daten wie IP-Adresse, Zeitpunkt, Datei und Browser verarbeitet. Eine Anmeldung ist nicht nötig.
-
-Zum Schutz vor Angriffen läuft diese Verbindung über Cloudflare (Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA). Cloudflare verarbeitet dabei deine IP-Adresse in unserem Auftrag. Dabei können Daten in die USA übertragen werden. Cloudflare gibt an, nach dem EU-U.S. Data Privacy Framework zertifiziert zu sein, und verwendet ersatzweise Standardvertragsklauseln der EU-Kommission. Mehr dazu in der [Datenschutzerklärung von Cloudflare](https://www.cloudflare.com/privacypolicy/).
-
-Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, die Dateien sicher und zuverlässig anzubieten.
+Klickst du auf einen Download, holt unser Webserver die Datei aus unserem Speicher und schickt sie dir. Dein Browser verbindet sich dabei nur mit unserem Webserver, deine IP-Adresse geht nicht an andere Anbieter. Es gilt dasselbe wie beim Aufruf der Webseite. Eine Anmeldung ist nicht nötig.
 
 ### Gemerkte Sprache
 
@@ -72,13 +66,7 @@ The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to offer the we
 
 ### Download
 
-Our web server fetches the current version number itself. None of your data is passed on for this.
-
-The program files are on our Nextcloud. Your browser only connects to it when you click a download. Technical data such as IP address, time, file and browser is processed. No registration is needed.
-
-To protect against attacks, this connection runs through Cloudflare (Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA). Cloudflare processes your IP address on our behalf. Data may be transferred to the USA. Cloudflare states that it is certified under the EU-U.S. Data Privacy Framework and otherwise uses the standard contractual clauses of the EU Commission. More in the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).
-
-The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to offer the files safely and reliably.
+If you click a download, our web server fetches the file from our storage and sends it to you. Your browser only connects to our web server, and your IP address is not passed on to other providers. The same applies as for visiting the website. No registration is needed.
 
 ### Remembered language
 

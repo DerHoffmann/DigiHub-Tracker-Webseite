@@ -5,23 +5,27 @@ import json
 import os
 import sys
 import threading
+import urllib.parse
 import webbrowser
 
 ORDNER = os.path.dirname(os.path.abspath(__file__))
+SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html")
 
 
 def neueste():
-    """Wie latest.php, nur zum Testen: fragt wie der Tracker selbst nach der neuesten Version. Ohne Download-Adressen."""
-    try:
-        sys.path[:0] = [os.path.dirname(ORDNER)]
-        from scripte import updater
-        j = updater._nc_get("latest.json").json()
-        mac = j.get("macos") or {}
-        quellen = {"windows": j.get("windows"), "linux": j.get("linux"), "mac_arm64": mac.get("arm64"), "mac_x86_64": mac.get("x86_64")}
-        return {"version": j["version"], "datum": j.get("date", ""),
-                "dateien": {k: {"url": "", "groesse": d.get("size", 0)} for k, d in quellen.items() if d}}
-    except Exception:
-        return {"fehler": "nicht erreichbar"}
+    """Wie latest.php, nur zum Testen auf diesem PC (hier gibt es kein PHP). Der Zugang kommt aus dem Tracker."""
+    j = _updater().latest_info()
+    mac = j.get("macos") or {}
+    quellen = {"windows": j.get("windows"), "linux": j.get("linux"), "mac_arm64": mac.get("arm64"), "mac_x86_64": mac.get("x86_64")}
+    return {"version": j["version"], "datum": j.get("date", ""),
+            "dateien": {k: {"name": d["file"], "groesse": d.get("size", 0)} for k, d in quellen.items() if d}}
+
+
+def _updater():
+    if os.path.dirname(ORDNER) not in sys.path:
+        sys.path.insert(0, os.path.dirname(ORDNER))
+    from scripte import updater
+    return updater
 
 
 class Seite(http.server.SimpleHTTPRequestHandler):
@@ -30,14 +34,44 @@ class Seite(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if self.path.split("?")[0] != "/latest.php":
+        teile = urllib.parse.urlsplit(self.path)
+        if teile.path in SEITEN:                           # nur diese Dateien, nie zugang.php
             return super().do_GET()
-        body = json.dumps(neueste()).encode()              # auf diesem PC gibt es kein PHP
+        if teile.path != "/latest.php":
+            return self.send_error(404)
+        try:
+            stand = neueste()
+            wahl = urllib.parse.parse_qs(teile.query).get("datei")
+            if wahl and wahl[0] not in stand["dateien"]:
+                return self.antwort({"fehler": "gibt es nicht"}, 404)
+            quelle = _updater()._nc_get(stand["dateien"][wahl[0]]["name"], stream=True) if wahl else None
+        except Exception:
+            return self.antwort({"fehler": "nicht erreichbar"}, 503)
+        if quelle is None:
+            return self.antwort(stand)
         self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Disposition", f'attachment; filename="{stand["dateien"][wahl[0]]["name"]}"')
+        if quelle.headers.get("Content-Length"):
+            self.send_header("Content-Length", quelle.headers["Content-Length"])
+        self.end_headers()
+        try:
+            with quelle:
+                for stueck in quelle.iter_content(262144):
+                    self.wfile.write(stueck)
+        except (OSError, RuntimeError):
+            self.close_connection = True                   # Besucher hat abgebrochen
+
+    def antwort(self, daten, code=200):
+        body = json.dumps(daten).encode()
+        self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def do_HEAD(self):
+        self.send_error(405)
 
     def log_message(self, *args):
         pass

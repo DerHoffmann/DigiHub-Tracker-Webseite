@@ -244,14 +244,13 @@ const PAKET={windows:["Windows","Windows 10 oder 11, empfohlen","Windows 10 or 1
   mac_arm64:["macOS","Mac mit Apple-Chip. Beim ersten Start Rechtsklick, dann Öffnen","Mac with Apple silicon. On the first start, right-click, then Open"],mac_x86_64:["macOS (Intel)","Mac mit Intel-Chip. Beim ersten Start Rechtsklick, dann Öffnen","Mac with Intel chip. On the first start, right-click, then Open"]};
 let D=null;const laden=()=>{$("dl").replaceChildren();$("dl-hint").textContent="";
 if(!D){$("dl-info").textContent=tr("Aktuelle Version wird geladen …","Loading the current version …");return}
-if(!D.version){$("dl-info").textContent=tr("Die aktuelle Version lässt sich gerade nicht abrufen. Bitte versuch es später noch einmal.","The current version cannot be loaded right now. Please try again later.");
-  if(/^https:/.test(D.ordner||"")){const a=E("a","btn",tr("Alle Dateien ansehen","View all files"));a.href=D.ordner;$("dl").append(a)}return}
+if(!D.version){$("dl-info").textContent=tr("Die aktuelle Version lässt sich gerade nicht abrufen. Bitte versuch es später noch einmal.","The current version cannot be loaded right now. Please try again later.");return}
 const t=D.datum?D.datum.split("-").reverse().join("."):"";
 $("dl-info").textContent="Version "+D.version+(t?tr(" vom "+t," from "+D.datum):"")+tr(", ohne Anmeldung.",", no registration needed.");
 for(const [k,[n,de,en]] of Object.entries(PAKET)){const f=D.dateien[k];if(!f)continue;
   const c=E("div"),a=E("a","btn",tr("Für "+n+" laden","Get it for "+n)),mb=f.groesse?" ("+Math.round(f.groesse/1e6)+" MB)":"";c.append(E("h3","",n),E("p","",tr(de,en)+mb),a);$("dl").append(c);
-  a.href=/^https:/.test(f.url)?f.url:"#download";
-  if(a.hash==="#download")a.addEventListener("click",e=>{e.preventDefault();$("dl-hint").textContent=tr("Entwurf: Der Download-Link ist noch nicht eingerichtet.","Draft: the download link is not set up yet.")})}};
+  a.href="latest.php?datei="+k;a.download="";
+  a.addEventListener("click",()=>{$("dl-hint").textContent=tr("Der Download für "+n+" startet gleich.","The download for "+n+" will start shortly.")})}};
 fetch("latest.php",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})).then(x=>{D=x;laden()});
 const zeichne=()=>{laden();
 box.replaceChildren();
