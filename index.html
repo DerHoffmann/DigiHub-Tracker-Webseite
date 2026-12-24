@@ -142,7 +142,7 @@ footer h2{font-size:22px}footer .marks{display:block;margin-top:32px;padding-top
 <p><b>Steinbeis-Transferzentrum Oldenburger Münsterland</b><br>Driverstraße 12a, 49377 Vechta<br>Telefon <a href="tel:+494441921827">04441 921827</a><br><a href="mailto:SU1595@stw.de">SU1595@stw.de</a><br>Steinbeis-Unternehmer: Dipl.-Ing. (FH) Hermann Blanke</p>
 <p><b>Zentrale: Steinbeis Transferzentren Niedersachsen GmbH (SNI)</b><br>Jägerstraße 18, 49808 Lingen<br>Telefon <a href="tel:+4959128848555">0591 28848555</a><br><a href="mailto:SU1580@stw.de">SU1580@stw.de</a><br>Vertreten durch: Dipl.-Ing. (FH) Hermann Blanke<br>Registergericht: Amtsgericht Osnabrück, HRB 206115<br>USt-IdNr.: DE282133339</p>
 <p>Redaktionell verantwortlich: Dipl.-Ing. (FH) Hermann Blanke</p></div>
-<div id="datenschutz"><h2>Datenschutz</h2><p>Hier kommt der geprüfte Datenschutztext hin.</p></div>
+<div id="datenschutz"><h2>Datenschutz</h2><p>Keine Cookies, keine Besucherzählung.</p><p><a href="datenschutz.html">Zur Datenschutzerklärung</a></p></div>
 </div>
 <div class="in marks"><p>Alle genannten Marken gehören ihren Inhabern. Dass ein Hersteller hier steht, bedeutet nur, dass der Tracker mit seinen Geräten oder Programmen arbeitet. NDI® is a registered trademark of Vizrt NDI AB, <a href="https://ndi.video/">ndi.video</a>.</p></div></footer>
 
@@ -215,13 +215,14 @@ const EN={"Entwurf: Alle Zahlen auf dieser Seite sind Beispiele.":"Draft: all nu
 "Passwörter und PINs":"passwords and PINs",
 "Impressum":"Imprint",
 "Datenschutz":"Privacy",
-"Hier kommt der geprüfte Datenschutztext hin.":"The reviewed privacy text goes here.",
+"Keine Cookies, keine Besucherzählung.":"No cookies, no visitor counting.",
+"Zur Datenschutzerklärung":"Read the privacy policy",
 "Alle genannten Marken gehören ihren Inhabern. Dass ein Hersteller hier steht, bedeutet nur, dass der Tracker mit seinen Geräten oder Programmen arbeitet. NDI® is a registered trademark of Vizrt NDI AB,":"All trademarks belong to their owners. A manufacturer being listed here only means that the tracker works with its devices or programs. NDI® is a registered trademark of Vizrt NDI AB,"};
 let SPRACHE="de";const tr=(de,en)=>SPRACHE==="en"?en:de, TEXTE=[], TITEL=document.title;
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
 while(n=w.nextNode()){const de=n.data.replace(/\s+/g," ").trim();if(EN[de]&&!n.parentElement.closest("script,style,.teil"))TEXTE.push([n,n.data,n.data.replace(/^(\s*)[^]*?(\s*)$/,(m,a,b)=>a+EN[de]+b)])}}
 function sprache(l,merken){SPRACHE=l;document.documentElement.lang=l;for(const [n,de,en] of TEXTE)n.data=l==="en"?en:de;
-  document.title=l==="en"?TITEL.replace("Handbuch","Manual"):TITEL;
+  document.title=l==="en"?TITEL.replace("Handbuch","Manual").replace("Datenschutz","Privacy"):TITEL;
   for(const b of document.querySelectorAll("#spr button"))b.setAttribute("aria-pressed",b.value===l);
   if(merken){try{localStorage.setItem("sprache",l)}catch(e){}}
   dispatchEvent(new CustomEvent("sprache",{detail:!!merken}))}
@@ -229,11 +230,7 @@ document.getElementById("spr").onclick=e=>{const b=e.target.closest("button");if
 addEventListener("DOMContentLoaded",()=>{let l;try{l=localStorage.getItem("sprache")}catch(e){}if(l==="en")sprache("en")});
 </script>
 <script id="daten" type="application/json">
-{"download":{"version":"1.62.0","quelle":"","dateien":[
-  ["Windows","Windows 10 oder 11, empfohlen","DigihubTracker_Setup_{v}.exe","Windows 10 or 11, recommended"],
-  ["Linux","Entpacken, dann install.sh ausführen","DigihubTracker_{v}_linux.tar.gz","Unpack, then run install.sh"],
-  ["macOS","Mac mit Apple-Chip. Beim ersten Start Rechtsklick, dann Öffnen","DigihubTracker_{v}_mac_arm64.tar.gz","Mac with Apple silicon. On the first start, right-click, then Open"]]},
- "stand":"24.12.2026","aktiv":12,
+{"stand":"24.12.2026","aktiv":12,
  "systeme":{"Windows":9,"macOS":2,"Linux":1},
  "versionen":{"1.61.0":8,"1.60.3":3,"Älter":1},
  "module":{"vMix":10,"Auto Tracking":6,"ATEM":4,"Triangulation":2}}
@@ -242,11 +239,21 @@ addEventListener("DOMContentLoaded",()=>{let l;try{l=localStorage.getItem("sprac
 {
 const $=i=>document.getElementById(i), E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const d=JSON.parse($("daten").textContent), MIN=10, box=$("stat");
-/* "quelle" = Adresse der Dateien auf GitHub, z. B. https://github.com/NAME/PROJEKT/releases/download/v1.62.0 - leer = Entwurf */
-const D=d.download;const zeichne=()=>{$("dl").replaceChildren();$("dl-hint").textContent="";$("dl-info").textContent="Version "+D.version+tr(", ohne Anmeldung.",", no registration needed.");
-for(const [n,t,f,te] of D.dateien){const c=E("div"),a=E("a","btn",tr("Für "+n+" laden","Get it for "+n));c.append(E("h3","",n),E("p","",tr(t,te)),a);$("dl").append(c);
-  a.href=D.quelle?D.quelle+"/"+f.replaceAll("{v}",D.version):"#download";
-  if(!D.quelle)a.addEventListener("click",e=>{e.preventDefault();$("dl-hint").textContent=tr("Entwurf: Die Datei für "+n+" liegt noch nicht auf GitHub.","Draft: the file for "+n+" is not on GitHub yet.")})}
+/* Version und Dateien kommen von latest.php (liest latest.json aus der Nextcloud). Es wird nur gezeigt, was dort wirklich liegt */
+const PAKET={windows:["Windows","Windows 10 oder 11, empfohlen","Windows 10 or 11, recommended"],linux:["Linux","Entpacken, dann install.sh ausführen","Unpack, then run install.sh"],
+  mac_arm64:["macOS","Mac mit Apple-Chip. Beim ersten Start Rechtsklick, dann Öffnen","Mac with Apple silicon. On the first start, right-click, then Open"],mac_x86_64:["macOS (Intel)","Mac mit Intel-Chip. Beim ersten Start Rechtsklick, dann Öffnen","Mac with Intel chip. On the first start, right-click, then Open"]};
+let D=null;const laden=()=>{$("dl").replaceChildren();$("dl-hint").textContent="";
+if(!D){$("dl-info").textContent=tr("Aktuelle Version wird geladen …","Loading the current version …");return}
+if(!D.version){$("dl-info").textContent=tr("Die aktuelle Version lässt sich gerade nicht abrufen. Bitte versuch es später noch einmal.","The current version cannot be loaded right now. Please try again later.");
+  if(/^https:/.test(D.ordner||"")){const a=E("a","btn",tr("Alle Dateien ansehen","View all files"));a.href=D.ordner;$("dl").append(a)}return}
+const t=D.datum?D.datum.split("-").reverse().join("."):"";
+$("dl-info").textContent="Version "+D.version+(t?tr(" vom "+t," from "+D.datum):"")+tr(", ohne Anmeldung.",", no registration needed.");
+for(const [k,[n,de,en]] of Object.entries(PAKET)){const f=D.dateien[k];if(!f)continue;
+  const c=E("div"),a=E("a","btn",tr("Für "+n+" laden","Get it for "+n)),mb=f.groesse?" ("+Math.round(f.groesse/1e6)+" MB)":"";c.append(E("h3","",n),E("p","",tr(de,en)+mb),a);$("dl").append(c);
+  a.href=/^https:/.test(f.url)?f.url:"#download";
+  if(a.hash==="#download")a.addEventListener("click",e=>{e.preventDefault();$("dl-hint").textContent=tr("Entwurf: Der Download-Link ist noch nicht eingerichtet.","Draft: the download link is not set up yet.")})}};
+fetch("latest.php",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})).then(x=>{D=x;laden()});
+const zeichne=()=>{laden();
 box.replaceChildren();
 if(d.aktiv<MIN){$("stand").textContent=tr("Die Zahlen erscheinen, sobald mindestens "+MIN+" Installationen mitmachen. So lässt sich niemand erraten.","The numbers appear once at least "+MIN+" installations take part, so nobody can be guessed.");box.hidden=true}
 else{

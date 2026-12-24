@@ -1,6 +1,6 @@
-"""Baut webseite/handbuch.html aus docs/Handbuch.md. Kopf, Fuss und Farben kommen aus webseite/index.html.
+"""Baut webseite/handbuch.html aus docs/Handbuch.md und webseite/datenschutz.html aus webseite/datenschutz.md. Kopf, Fuss und Farben kommen aus webseite/index.html.
 
-Nach jeder Aenderung am Handbuch oder an index.html einmal ausfuehren:  python webseite/handbuch_bauen.py
+Nach jeder Aenderung am Handbuch, an datenschutz.md oder an index.html einmal ausfuehren:  python webseite/handbuch_bauen.py
 """
 import html
 import os
@@ -127,16 +127,21 @@ def convert(md):
     return {k: ("\n".join(a), "\n".join(b)) for k, (a, b) in parts.items()}
 
 
-def build(index, md):
+SEITEN = {"handbuch": ("Handbuch", "Manual", "docs/Handbuch.md", "Handbuch zum DigiHub Tracker: installieren, Räume einrichten, bedienen."),
+          "datenschutz": ("Datenschutz", "Privacy", "webseite/datenschutz.md", "Datenschutzerklärung der Webseite zum DigiHub Tracker.")}
+
+
+def build(index, md, name):
+    de, en, quelle, zweck = SEITEN[name]
     cut = lambda a, b: index[index.index(a):index.index(b, index.index(a)) + len(b)]
     outer = lambda t: re.sub(r'href="#', 'href="index.html#', t)
-    header = outer(cut("<header>", "</header>")).replace('href="handbuch.html"', 'href="handbuch.html" aria-current="page"')
+    header = outer(cut("<header>", "</header>")).replace(f'href="{name}.html"', f'href="{name}.html" aria-current="page"')
     words = cut('<script id="sprache">', "</script>")
     footer = outer(cut("<footer", "</footer>"))
     icon = cut('<link rel="icon"', ">")
     style = cut("<style>", "</style>").replace("</style>", STYLE + "</style>")
     body = ""
-    for key, lang, title, toc, other in (("deutsch", "de", "Handbuch", "Inhalt", ""), ("english", "en", "Manual", "Contents", " hidden")):
+    for key, lang, title, toc, other in (("deutsch", "de", de, "Inhalt", ""), ("english", "en", en, "Contents", " hidden")):
         text, menu = convert(md)[key]
         body += f"""<section class="band teil" id="{key}" lang="{lang}"{other}><div class="in hb">
 <aside><details open><summary>{toc}</summary><nav style="display:block" aria-label="{toc}">{menu}</nav></details></aside>
@@ -145,14 +150,14 @@ def build(index, md):
 </article></div></section>
 """
     return f"""<!DOCTYPE html>
-<!-- Erzeugt von handbuch_bauen.py aus docs/Handbuch.md. Nicht von Hand aendern. -->
+<!-- Erzeugt von handbuch_bauen.py aus {quelle}. Nicht von Hand aendern. -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Handbuch · DigiHub Tracker</title>
+<title>{de} · DigiHub Tracker</title>
 {icon}
-<meta name="description" content="Handbuch zum DigiHub Tracker: installieren, Räume einrichten, bedienen.">
+<meta name="description" content="{zweck}">
 <meta name="robots" content="noindex">
 {style}
 </head>
@@ -183,9 +188,10 @@ if(matchMedia("(max-width:820px)").matches)for(const d of document.querySelector
 
 if __name__ == "__main__":
     read = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
-    page = build(read("index.html"), read("..", "docs", "Handbuch.md"))
-    with open(os.path.join(HERE, "handbuch.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(page)
-    ids = set(re.findall(r'id="([^"]+)"', page))
-    bad = sorted({a for a in re.findall(r'href="#([^"]+)"', page) if a not in ids})
-    print("handbuch.html gebaut,", len(page) // 1024, "KB" + (f" - tote Links: {bad}" if bad else ", alle Links stimmen"))
+    for name, seite in SEITEN.items():
+        page = build(read("index.html"), read("..", seite[2]), name)
+        with open(os.path.join(HERE, name + ".html"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(page)
+        ids = set(re.findall(r'id="([^"]+)"', page))
+        bad = sorted({a for a in re.findall(r'href="#([^"]+)"', page) if a not in ids})
+        print(name + ".html gebaut,", len(page) // 1024, "KB" + (f" - tote Links: {bad}" if bad else ", alle Links stimmen"))

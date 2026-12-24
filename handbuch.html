@@ -160,7 +160,7 @@ html{scroll-behavior:auto}
 <blockquote><p><strong>Tipp:</strong> Zum Messen die Weboberfläche auf dem Handy öffnen. Dann kannst du an der Stelle stehen bleiben und dort auf <strong>Messen</strong> tippen.</p></blockquote>
 <h3 id="fenster-hintergrund-und-autostart">Fenster, Hintergrund und Autostart</h3>
 <p><strong>Anzeigegröße:</strong> Der Knopf „Aa“ oben neben DE/EN öffnet einen Schieber von 80 bis 150 %. Es gibt ihn nur im Programmfenster, die Einstellung wird gemerkt. Im Webbrowser nimmst du dessen eigenen Zoom.</p>
-<ul><li><strong>Nicht gespeichert:</strong> Wechselst du die Seite oder den Raum, ohne zu speichern, fragt das Programm: hier bleiben, verwerfen oder speichern und weiter. Beim Schließen des Programmfensters fragt es nicht, also vorher speichern.</li><li><strong>Fenster schließen</strong>, während Räume laufen: Das Programm fragt, ob die Räume beendet werden oder im Hintergrund weiterlaufen sollen.</li><li><strong>Minimieren</strong> geht in die Taskleiste. Wer den Infobereich neben der Uhr lieber mag, schaltet das dort im Rechtsklick-Menü des Symbols ein.</li><li><strong>Mit Windows starten:</strong> Einschalten in der <a href="#terminal-oberfläche">Terminal-Oberfläche</a> unter Optionen → <strong>Mit Windows starten</strong>. Nach dem Anmelden starten dann die Räume mit Autostart und die Weboberfläche von selbst. Das Setup bietet beim Installieren einen Autostart nur für die Räume an.</li><li><strong>Watchdog:</strong> Stürzt ein laufender Raum ab, startet ihn das Programm neu. Nach zu vielen Abstürzen in 10 Minuten (Standard 5) gibt es auf und meldet es.</li><li>Eine Kamera darf in mehreren Räumen stehen. Ein Raum startet aber nicht, solange ein anderer laufender Raum dieselbe Kamera benutzt.</li><li><strong>Sprache:</strong> Deutsch oder Englisch, oben umschaltbar.</li></ul>
+<ul><li><strong>Speichern:</strong> Auf jeder Seite gleich. Sobald du etwas änderst, erscheint ganz unten eine Leiste mit <strong>Verwerfen</strong> und <strong>Speichern</strong>. Sie sagt, was noch offen ist, und speichert alles auf einmal. Manche Schalter wirken sofort, dann kommt keine Leiste.</li><li><strong>Nicht gespeichert:</strong> Wechselst du die Seite oder den Raum, ohne zu speichern, fragt das Programm: hier bleiben, verwerfen oder speichern und weiter. Beim Schließen des Programmfensters fragt es nicht, also vorher speichern.</li><li><strong>Fenster schließen</strong>, während Räume laufen: Das Programm fragt, ob die Räume beendet werden oder im Hintergrund weiterlaufen sollen.</li><li><strong>Minimieren</strong> geht in die Taskleiste. Wer den Infobereich neben der Uhr lieber mag, schaltet das dort im Rechtsklick-Menü des Symbols ein.</li><li><strong>Mit Windows starten:</strong> Einschalten in der <a href="#terminal-oberfläche">Terminal-Oberfläche</a> unter Optionen → <strong>Mit Windows starten</strong>. Nach dem Anmelden starten dann die Räume mit Autostart und die Weboberfläche von selbst. Das Setup bietet beim Installieren einen Autostart nur für die Räume an.</li><li><strong>Watchdog:</strong> Stürzt ein laufender Raum ab, startet ihn das Programm neu. Nach zu vielen Abstürzen in 10 Minuten (Standard 5) gibt es auf und meldet es.</li><li>Eine Kamera darf in mehreren Räumen stehen. Ein Raum startet aber nicht, solange ein anderer laufender Raum dieselbe Kamera benutzt.</li><li><strong>Sprache:</strong> Deutsch oder Englisch, oben umschaltbar.</li></ul>
 <h2 id="täglicher-betrieb">Täglicher Betrieb</h2>
 <h3 id="übersicht">Übersicht</h3>
 <p>Alle Räume als Kacheln: läuft oder gestoppt, wer gerade spricht, Zustand der Geräte, Warnungen und der nächste Termin. <strong>Start</strong> und <strong>Stopp</strong> sind direkt auf der Kachel, ein Klick auf die Kachel öffnet <strong>Raum live</strong>.</p>
@@ -636,7 +636,7 @@ rooms_geloescht/              Deleted rooms</code></pre>
 <p><b>Steinbeis-Transferzentrum Oldenburger Münsterland</b><br>Driverstraße 12a, 49377 Vechta<br>Telefon <a href="tel:+494441921827">04441 921827</a><br><a href="mailto:SU1595@stw.de">SU1595@stw.de</a><br>Steinbeis-Unternehmer: Dipl.-Ing. (FH) Hermann Blanke</p>
 <p><b>Zentrale: Steinbeis Transferzentren Niedersachsen GmbH (SNI)</b><br>Jägerstraße 18, 49808 Lingen<br>Telefon <a href="tel:+4959128848555">0591 28848555</a><br><a href="mailto:SU1580@stw.de">SU1580@stw.de</a><br>Vertreten durch: Dipl.-Ing. (FH) Hermann Blanke<br>Registergericht: Amtsgericht Osnabrück, HRB 206115<br>USt-IdNr.: DE282133339</p>
 <p>Redaktionell verantwortlich: Dipl.-Ing. (FH) Hermann Blanke</p></div>
-<div id="datenschutz"><h2>Datenschutz</h2><p>Hier kommt der geprüfte Datenschutztext hin.</p></div>
+<div id="datenschutz"><h2>Datenschutz</h2><p>Keine Cookies, keine Besucherzählung.</p><p><a href="datenschutz.html">Zur Datenschutzerklärung</a></p></div>
 </div>
 <div class="in marks"><p>Alle genannten Marken gehören ihren Inhabern. Dass ein Hersteller hier steht, bedeutet nur, dass der Tracker mit seinen Geräten oder Programmen arbeitet. NDI® is a registered trademark of Vizrt NDI AB, <a href="https://ndi.video/">ndi.video</a>.</p></div></footer>
 <script id="sprache">
@@ -708,13 +708,14 @@ const EN={"Entwurf: Alle Zahlen auf dieser Seite sind Beispiele.":"Draft: all nu
 "Passwörter und PINs":"passwords and PINs",
 "Impressum":"Imprint",
 "Datenschutz":"Privacy",
-"Hier kommt der geprüfte Datenschutztext hin.":"The reviewed privacy text goes here.",
+"Keine Cookies, keine Besucherzählung.":"No cookies, no visitor counting.",
+"Zur Datenschutzerklärung":"Read the privacy policy",
 "Alle genannten Marken gehören ihren Inhabern. Dass ein Hersteller hier steht, bedeutet nur, dass der Tracker mit seinen Geräten oder Programmen arbeitet. NDI® is a registered trademark of Vizrt NDI AB,":"All trademarks belong to their owners. A manufacturer being listed here only means that the tracker works with its devices or programs. NDI® is a registered trademark of Vizrt NDI AB,"};
 let SPRACHE="de";const tr=(de,en)=>SPRACHE==="en"?en:de, TEXTE=[], TITEL=document.title;
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
 while(n=w.nextNode()){const de=n.data.replace(/\s+/g," ").trim();if(EN[de]&&!n.parentElement.closest("script,style,.teil"))TEXTE.push([n,n.data,n.data.replace(/^(\s*)[^]*?(\s*)$/,(m,a,b)=>a+EN[de]+b)])}}
 function sprache(l,merken){SPRACHE=l;document.documentElement.lang=l;for(const [n,de,en] of TEXTE)n.data=l==="en"?en:de;
-  document.title=l==="en"?TITEL.replace("Handbuch","Manual"):TITEL;
+  document.title=l==="en"?TITEL.replace("Handbuch","Manual").replace("Datenschutz","Privacy"):TITEL;
   for(const b of document.querySelectorAll("#spr button"))b.setAttribute("aria-pressed",b.value===l);
   if(merken){try{localStorage.setItem("sprache",l)}catch(e){}}
   dispatchEvent(new CustomEvent("sprache",{detail:!!merken}))}
