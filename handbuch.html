@@ -31,6 +31,13 @@ nav a[aria-current]{font-weight:700;color:var(--red)}
 .hero{background:var(--red);color:#fff}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero p{font-size:20px}
+.hero{position:relative;overflow:hidden}.hero .in{position:relative}
+.hero .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:var(--red);mix-blend-mode:multiply}.hero .film{z-index:-1;filter:blur(5px);transform:scale(1.03)}.hero{z-index:0}
+.filmstopp{position:absolute;right:12px;bottom:12px;z-index:1;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#0006;color:#fff;cursor:pointer}.filmstopp:hover{background:#000a}.filmstopp svg{width:14px;height:14px;fill:currentColor}
+.promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(24px,6vw,96px);align-items:center}
+.promo video{display:block;width:100%;aspect-ratio:9/16;border-radius:10px;background:var(--red)}
+@media(max-width:700px){.promo{grid-template-columns:minmax(0,1fr)}.promo video{max-width:320px;margin:auto}}
 .hero :focus-visible,footer :focus-visible{outline-color:#fff}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:#fff;color:var(--deep);font-weight:700;text-decoration:none}
@@ -124,7 +131,7 @@ html{scroll-behavior:auto}
 <a class="u" href="#art-net-1">Art-Net</a>
 <a class="k" href="#zugriff-und-fernsteuerung">Zugriff und Fernsteuerung</a>
 <a class="u" href="#weboberfläche">Weboberfläche</a>
-<a class="u" href="#stream-deck-companion-und-q-sys">Stream Deck, Companion und Q-SYS</a>
+<a class="u" href="#stream-deck-companion-q-sys-und-crestron">Stream Deck, Companion, Q-SYS und Crestron</a>
 <a class="u" href="#api-steuerung">API-Steuerung</a>
 <a class="k" href="#system-1">System</a>
 <a class="u" href="#netzwerk-scan">Netzwerk-Scan</a>
@@ -266,9 +273,9 @@ html{scroll-behavior:auto}
 <ul><li>Für jede Rolle gibt es einen <strong>QR-Code</strong> und einen Direktlink zum Anmelden ohne PIN. <strong>Neu erzeugen</strong> macht den alten ungültig.</li><li>Die PIN für Raum-Bediener gilt pro Raum: erst den Raum wählen, dann die PIN setzen.</li><li>Unter <strong>Netzwerkkarte</strong> kannst du den Zugriff auf ein Netz beschränken.</li></ul>
 <p><strong>Sicherheit:</strong> Zugriff nur aus dem lokalen Netz. PINs werden nur als Prüfwert gespeichert. Nach 3 falschen PINs ist die Anmeldung 30 Sekunden gesperrt. Eine Anmeldung gilt 8 Stunden. Die Verbindung ist unverschlüsselt (HTTP), also nur in einem vertrauenswürdigen Netz benutzen.</p>
 <p>Nur die Weboberfläche ohne Fenster startet <code>DigihubTracker.exe --web</code>.</p>
-<h3 id="stream-deck-companion-und-q-sys">Stream Deck, Companion und Q-SYS</h3>
+<h3 id="stream-deck-companion-q-sys-und-crestron">Stream Deck, Companion, Q-SYS und Crestron</h3>
 <p>Auf der Seite <strong>Hilfe</strong> gibt es fertige Vorlagen. Vorher die <strong>API-Steuerung</strong> auf der Seite <strong>Web &amp; API</strong> einschalten.</p>
-<ul><li><strong>Bitfocus Companion und Elgato Stream Deck:</strong> Raum und Gerät wählen, Datei herunterladen und importieren. Alle Tasten sind fertig, samt Adresse und Schlüssel. Gib die Datei deshalb nicht weiter.</li><li><strong>Q-SYS:</strong> fertiges Lua-Skript für einen Text Controller. Den API-Schlüssel trägst du in Q-SYS ein.</li></ul>
+<ul><li><strong>Bitfocus Companion und Elgato Stream Deck:</strong> Raum und Gerät wählen, Datei herunterladen und importieren. Alle Tasten sind fertig, samt Adresse und Schlüssel. Gib die Datei deshalb nicht weiter.</li><li><strong>Q-SYS:</strong> fertiges Lua-Skript für einen Text Controller. Den API-Schlüssel trägst du in Q-SYS ein.</li><li><strong>Crestron (Beta):</strong> fertiges SIMPL+-Modul zum Kopieren. In SIMPL Windows unter <strong>File → New → New SIMPL+ Module</strong> einfügen, übersetzen, in das Programm ziehen und bei <code>ApiKey</code> den API-Schlüssel eintragen. Die Tasten legst du in Crestron Construct an und verbindest sie in SIMPL mit den Signalen des Moduls. Construct selbst gestaltet nur das Touchpanel. Nötig ist ein Prozessor der 3er- oder 4er-Serie im selben Netz.</li></ul>
 <h3 id="api-steuerung">API-Steuerung</h3>
 <p>Jeder Taster, der eine Webadresse aufrufen kann, steuert einen Raum (GET oder POST), zum Beispiel ein Shelly.</p>
 <p><strong>Einschalten:</strong> Seite <strong>Web &amp; API</strong> → <strong>API-Steuerung einschalten</strong>. Dabei entsteht ein Schlüssel; ein Klick darauf zeigt ihn. <strong>Neuen Schlüssel erzeugen</strong> macht alle alten Adressen ungültig. Auf Wunsch bekommt die API einen eigenen Port und eine eigene Netzwerkkarte.</p>
@@ -389,7 +396,7 @@ rooms_geloescht/              Gelöschte Räume</code></pre>
 <a class="u" href="#art-net">Art-Net</a>
 <a class="k" href="#access-and-remote-control">Access and remote control</a>
 <a class="u" href="#web-interface">Web interface</a>
-<a class="u" href="#stream-deck-companion-and-q-sys">Stream Deck, Companion and Q-SYS</a>
+<a class="u" href="#stream-deck-companion-q-sys-and-crestron">Stream Deck, Companion, Q-SYS and Crestron</a>
 <a class="u" href="#api-control">API control</a>
 <a class="k" href="#system">System</a>
 <a class="u" href="#network-scan">Network scan</a>
@@ -531,9 +538,9 @@ rooms_geloescht/              Gelöschte Räume</code></pre>
 <ul><li>Each role has a <strong>QR code</strong> and a direct link for signing in without a PIN. <strong>Create new</strong> makes the old one invalid.</li><li>The room operator PIN applies per room: choose the room first, then set the PIN.</li><li>Under <strong>Network card</strong> you can limit access to one network.</li></ul>
 <p><strong>Security:</strong> access only from the local network. PINs are only stored as a hash. After 3 wrong PINs, sign-in is locked for 30 seconds. A sign-in is valid for 8 hours. The connection is not encrypted (HTTP), so use it only in a network you trust.</p>
 <p><code>DigihubTracker.exe --web</code> starts only the web interface, without a window.</p>
-<h3 id="stream-deck-companion-and-q-sys">Stream Deck, Companion and Q-SYS</h3>
+<h3 id="stream-deck-companion-q-sys-and-crestron">Stream Deck, Companion, Q-SYS and Crestron</h3>
 <p>The page <strong>Help</strong> offers ready-made templates. Switch on <strong>API control</strong> on the page <strong>Web &amp; API</strong> first.</p>
-<ul><li><strong>Bitfocus Companion and Elgato Stream Deck:</strong> choose room and device, download the file and import it. All buttons are ready, including address and key. So do not pass the file on.</li><li><strong>Q-SYS:</strong> ready-made Lua script for a Text Controller. You enter the API key in Q-SYS.</li></ul>
+<ul><li><strong>Bitfocus Companion and Elgato Stream Deck:</strong> choose room and device, download the file and import it. All buttons are ready, including address and key. So do not pass the file on.</li><li><strong>Q-SYS:</strong> ready-made Lua script for a Text Controller. You enter the API key in Q-SYS.</li><li><strong>Crestron (beta):</strong> ready-made SIMPL+ module to copy. Paste it in SIMPL Windows under <strong>File → New → New SIMPL+ Module</strong>, compile it, drag it into the program and enter the API key at <code>ApiKey</code>. Create the buttons in Crestron Construct and connect them to the signals of the module in SIMPL. Construct itself only designs the touch panel. Needs a 3-Series or 4-Series processor on the same network.</li></ul>
 <h3 id="api-control">API control</h3>
 <p>Any button that can call a web address can control a room (GET or POST), for example a Shelly.</p>
 <p><strong>Switching it on:</strong> page <strong>Web &amp; API</strong> → <strong>Switch API control on</strong>. This creates a key; click it to show it. <strong>Create new key</strong> makes all old addresses invalid. If you want, the API gets its own port and its own network card.</p>
@@ -660,17 +667,20 @@ const EN={"Entwurf: Alle Zahlen auf dieser Seite sind Beispiele.":"Draft: all nu
 "Zeitplan":"Schedule",
 "Räume starten und stoppen nach Uhrzeit oder über einen Kalender (iCal).":"Rooms start and stop by time or through a calendar (iCal).",
 "Fernsteuerung":"Remote control",
-"Bedienung am PC, Tablet und Handy, dazu Stream Deck, Companion, Q-SYS und Lichtpult.":"Works on PC, tablet and phone, plus Stream Deck, Companion, Q-SYS and lighting desk.",
+"Bedienung am PC, Tablet und Handy, dazu Stream Deck, Companion, Q-SYS, Crestron und Lichtpult.":"Works on PC, tablet and phone, plus Stream Deck, Companion, Q-SYS, Crestron and lighting desk.",
 "Eine Kamera folgt einer oder zwei Personen von selbst.":"A camera follows one or two people by itself.",
 "Findet den Sprecher auch mit normalen Mikrofonen.":"Finds the speaker with ordinary microphones too.",
 "Deckenmikrofone":"Ceiling microphones",
 "Anderer Ton":"Other audio",
 "Dante, AES67, ATEM-Ton, Audio-Interfaces":"Dante, AES67, ATEM audio, audio interfaces",
 "Kameras":"Cameras",
-"BirdDog, VISCA over IP, ONVIF, vMix PTZ. Hikvision ist eingebaut, aber noch nicht an einem echten Gerät getestet.":"BirdDog, VISCA over IP, ONVIF, vMix PTZ. Hikvision is built in but not yet tested on a real device.",
+"BirdDog, VISCA over IP, ONVIF, vMix PTZ, Hikvision (Untested)":"BirdDog, VISCA over IP, ONVIF, vMix PTZ, Hikvision (Untested)",
 "Mischer":"Mixers",
 "Systeme":"Systems",
 "Windows 10/11 (empfohlen), Linux, macOS":"Windows 10/11 (recommended), Linux, macOS",
+"Warum es den Tracker gibt":"Why the tracker exists",
+"In Online-Sitzungen sieht man oft nur den ganzen Raum, oder ein Techniker führt die Kamera von Hand. Das Video zeigt in gut einer Minute, wie der Tracker das übernimmt.":"In online meetings you often see only the whole room, or a technician moves the camera by hand. In just over a minute, the video shows how the tracker takes this over.",
+"Mit Ton und Untertiteln, auf Deutsch.":"With sound and subtitles, in German.",
 "Welcher Rechner reicht?":"Which computer is enough?",
 "Für den Tracker reicht ein normaler Büro-PC. Mehr Leistung braucht nur Auto Tracking, weil der Rechner dabei laufend Personen im Kamerabild sucht.":"An ordinary office PC is enough for the tracker. Only Auto Tracking needs more power, because the computer keeps searching the camera picture for people.",
 "Mit Auto Tracking":"With Auto Tracking",

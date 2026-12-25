@@ -36,7 +36,8 @@ nav a[aria-current]{font-weight:700;color:var(--red)}
 .filmstopp{position:absolute;right:12px;bottom:12px;z-index:1;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#0006;color:#fff;cursor:pointer}.filmstopp:hover{background:#000a}.filmstopp svg{width:14px;height:14px;fill:currentColor}
 .promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(24px,6vw,96px);align-items:center}
 .promo video{display:block;width:100%;aspect-ratio:9/16;border-radius:10px;background:var(--red)}
-@media(max-width:700px){.promo{grid-template-columns:minmax(0,1fr)}.promo video{max-width:320px;margin:auto}}
+.promo.links{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.promo.links video{order:-1}
+@media(max-width:700px){.promo.links video{order:0}.promo,.promo.links{grid-template-columns:minmax(0,1fr)}.promo video{max-width:320px;margin:auto}}
 .hero :focus-visible,footer :focus-visible{outline-color:#fff}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:#fff;color:var(--deep);font-weight:700;text-decoration:none}
@@ -112,7 +113,7 @@ footer h2{font-size:22px}footer .marks{display:block;margin-top:32px;padding-top
 <div><h3>Mehrere Räume</h3><p>Jeder Raum hat eigene Geräte und Einstellungen. Alle laufen gleichzeitig.</p></div>
 <div><h3>Live-Schutz</h3><p>In vMix sieht niemand eine Kamera, die gerade noch fährt.</p></div>
 <div><h3>Zeitplan</h3><p>Räume starten und stoppen nach Uhrzeit oder über einen Kalender (iCal).</p></div>
-<div><h3>Fernsteuerung</h3><p>Bedienung am PC, Tablet und Handy, dazu Stream Deck, Companion, Q-SYS und Lichtpult.</p></div>
+<div><h3>Fernsteuerung</h3><p>Bedienung am PC, Tablet und Handy, dazu Stream Deck, Companion, Q-SYS, Crestron und Lichtpult.</p></div>
 <div><h3>Auto Tracking<span class="beta">Beta</span></h3><p>Eine Kamera folgt einer oder zwei Personen von selbst.</p></div>
 <div><h3>Triangulation<span class="beta">Beta</span></h3><p>Findet den Sprecher auch mit normalen Mikrofonen.</p></div>
 </div>
@@ -131,7 +132,14 @@ footer h2{font-size:22px}footer .marks{display:block;margin-top:32px;padding-top
 <video controls playsinline preload="none" poster="video/promo.jpg" src="video/promo.mp4" aria-labelledby="video-titel"></video>
 </div></section>
 
-<section class="band" id="technik"><div class="in"><h2>Welcher Rechner reicht?</h2>
+<section class="band" id="beispiel"><div class="in promo links">
+<div><h2 id="beispiel-titel">Beispiel: Drei Räume, ein entspannter Tag</h2>
+<p>In diesem Beispiel laufen Workshop, Vortrag und Seminar gleichzeitig, und nur eine Person kümmert sich um die Technik. Der Tracker startet und stoppt die Räume nach dem Kalender. Dauert ein Termin länger, verlängerst du ihn einfach.</p>
+<p class="mut">40 Sekunden, mit Ton und Untertiteln, auf Deutsch.</p></div>
+<video controls playsinline preload="none" poster="video/tagungshaus.jpg" src="video/tagungshaus.mp4" aria-labelledby="beispiel-titel"></video>
+</div></section>
+
+<section class="band" id="technik" style="padding-top:0"><div class="in"><h2>Welcher Rechner reicht?</h2>
 <p>Für den Tracker reicht ein normaler Büro-PC. Mehr Leistung braucht nur Auto Tracking, weil der Rechner dabei laufend Personen im Kamerabild sucht.</p>
 <div class="tab"><table><thead><tr><td></td><th scope="col">Tracker</th><th scope="col">Mit Auto Tracking</th></tr></thead><tbody><tr><th scope="row">System</th><td>Windows 10 oder 11, ein aktuelles Debian oder Ubuntu, oder ein Mac mit Apple-Chip</td><td>dasselbe</td></tr><tr><th scope="row">Prozessor</th><td>64-Bit von Intel oder AMD, 2 Kerne</td><td>mindestens 6 Kerne*</td></tr><tr><th scope="row">Arbeitsspeicher</th><td>4 GB</td><td>8 GB</td></tr><tr><th scope="row">Freier Speicherplatz</th><td>1 GB</td><td>1 GB</td></tr><tr><th scope="row">Grafikkarte</th><td>keine besondere</td><td>keine besondere</td></tr><tr><th scope="row">Netzwerk</th><td>im selben Netz wie Mikrofone und Kameras</td><td>zusätzlich per Kabel, für ein flüssiges Kamerabild</td></tr></tbody></table></div>
 <p class="mut">* Richtwert laut Claude.</p>
@@ -181,7 +189,7 @@ const EN={"Entwurf: Alle Zahlen auf dieser Seite sind Beispiele.":"Draft: all nu
 "Zeitplan":"Schedule",
 "Räume starten und stoppen nach Uhrzeit oder über einen Kalender (iCal).":"Rooms start and stop by time or through a calendar (iCal).",
 "Fernsteuerung":"Remote control",
-"Bedienung am PC, Tablet und Handy, dazu Stream Deck, Companion, Q-SYS und Lichtpult.":"Works on PC, tablet and phone, plus Stream Deck, Companion, Q-SYS and lighting desk.",
+"Bedienung am PC, Tablet und Handy, dazu Stream Deck, Companion, Q-SYS, Crestron und Lichtpult.":"Works on PC, tablet and phone, plus Stream Deck, Companion, Q-SYS, Crestron and lighting desk.",
 "Eine Kamera folgt einer oder zwei Personen von selbst.":"A camera follows one or two people by itself.",
 "Findet den Sprecher auch mit normalen Mikrofonen.":"Finds the speaker with ordinary microphones too.",
 "Deckenmikrofone":"Ceiling microphones",
@@ -195,6 +203,9 @@ const EN={"Entwurf: Alle Zahlen auf dieser Seite sind Beispiele.":"Draft: all nu
 "Warum es den Tracker gibt":"Why the tracker exists",
 "In Online-Sitzungen sieht man oft nur den ganzen Raum, oder ein Techniker führt die Kamera von Hand. Das Video zeigt in gut einer Minute, wie der Tracker das übernimmt.":"In online meetings you often see only the whole room, or a technician moves the camera by hand. In just over a minute, the video shows how the tracker takes this over.",
 "Mit Ton und Untertiteln, auf Deutsch.":"With sound and subtitles, in German.",
+"Beispiel: Drei Räume, ein entspannter Tag":"Example: three rooms, one relaxed day",
+"In diesem Beispiel laufen Workshop, Vortrag und Seminar gleichzeitig, und nur eine Person kümmert sich um die Technik. Der Tracker startet und stoppt die Räume nach dem Kalender. Dauert ein Termin länger, verlängerst du ihn einfach.":"In this example, a workshop, a talk and a seminar run at the same time, and only one person looks after the technology. The tracker starts and stops the rooms by calendar. If an event runs late, you simply extend it.",
+"40 Sekunden, mit Ton und Untertiteln, auf Deutsch.":"40 seconds, with sound and subtitles, in German.",
 "Welcher Rechner reicht?":"Which computer is enough?",
 "Für den Tracker reicht ein normaler Büro-PC. Mehr Leistung braucht nur Auto Tracking, weil der Rechner dabei laufend Personen im Kamerabild sucht.":"An ordinary office PC is enough for the tracker. Only Auto Tracking needs more power, because the computer keeps searching the camera picture for people.",
 "Mit Auto Tracking":"With Auto Tracking",
