@@ -11,7 +11,8 @@ import webbrowser
 
 ORDNER = os.path.dirname(os.path.abspath(__file__))
 SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html",
-          "/video/hintergrund.mp4", "/video/hintergrund.jpg", "/video/promo.mp4", "/video/promo.jpg")
+          "/video/hintergrund.mp4", "/video/hintergrund.jpg", "/video/promo.mp4", "/video/promo.jpg",
+          "/video/tagungshaus.mp4", "/video/tagungshaus.jpg")
 
 
 def neueste():
