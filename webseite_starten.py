@@ -1,15 +1,17 @@
-"""Zeigt die Webseite lokal an (nur auf diesem PC). Start: webseite_starten.bat. Ende: exit eintippen oder Strg+C."""
+"""Zeigt die Webseite im eigenen Netzwerk an (alle Netzwerkkarten). Start: webseite_starten.bat. Ende: exit eintippen oder Strg+C."""
 import functools
 import http.server
 import json
 import os
+import socket
 import sys
 import threading
 import urllib.parse
 import webbrowser
 
 ORDNER = os.path.dirname(os.path.abspath(__file__))
-SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html")
+SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html",
+          "/video/hintergrund.mp4", "/video/hintergrund.jpg", "/video/promo.mp4", "/video/promo.jpg")
 
 
 def neueste():
@@ -80,11 +82,24 @@ class Seite(http.server.SimpleHTTPRequestHandler):
 class Server(http.server.ThreadingHTTPServer):
     allow_reuse_address = False                            # sonst koennten sich zwei Fenster einen Port teilen
 
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):         # Windows: auch neben einem Server nur auf 127.0.0.1
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def adressen():
+    """IPv4-Adressen dieses PCs, unter denen andere Geraete die Seite oeffnen koennen."""
+    try:
+        return [ip for ip in socket.gethostbyname_ex(socket.gethostname())[2] if not ip.startswith(("127.", "169.254."))]
+    except OSError:
+        return []
+
 
 def main():
     for port in range(8700, 8720):
         try:
-            srv = Server(("127.0.0.1", port), functools.partial(Seite, directory=ORDNER))
+            srv = Server(("0.0.0.0", port), functools.partial(Seite, directory=ORDNER))
             break
         except OSError:
             continue
@@ -93,7 +108,8 @@ def main():
         return
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{port}/"
-    print(f"\n  Webseite laeuft: {url}\n  Nur auf diesem PC erreichbar.\n\n  Beenden: exit eintippen oder Strg+C\n", flush=True)
+    netz = "".join(f"\n    http://{ip}:{port}/" for ip in adressen()) or " keine Adresse gefunden"
+    print(f"\n  Webseite laeuft: {url}\n  Im Netzwerk (Handy, andere PCs):{netz}\n\n  Beenden: exit eintippen oder Strg+C\n", flush=True)
     if "--kein-browser" not in sys.argv:
         webbrowser.open(url)
     try:
