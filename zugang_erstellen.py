@@ -5,16 +5,16 @@ Die Angaben kommen aus dem Tracker. zugang.php gehoert nur auf den Webserver, ni
 import os
 import sys
 
+from tracker import updater
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-from scripte import updater  # noqa: E402
 
 
 def php(text):
     return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
-quellen = updater._update_sources()
+quellen = updater()._update_sources()
 if not quellen:
     sys.exit("Kein Update-Link gefunden.")
 with open(os.path.join(HERE, "zugang.php"), "w", encoding="utf-8", newline="\n") as f:

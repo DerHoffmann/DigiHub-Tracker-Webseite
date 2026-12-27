@@ -1,9 +1,11 @@
-"""Baut webseite/handbuch.html aus docs/Handbuch.md und webseite/datenschutz.html aus webseite/datenschutz.md. Kopf, Fuss und Farben kommen aus webseite/index.html.
+"""Baut handbuch.html, midi-handbuch.html und datenschutz.html. Kopf, Fuss und Farben kommen aus index.html.
 
-webseite/midi-handbuch.html entsteht aus docs/midi-handbuch/de.html und en.html, einer Kopie aus dem Projekt des Remote Midi Tools.
-
-Nach jeder Aenderung am Handbuch, an datenschutz.md oder an index.html einmal ausfuehren:  python webseite/handbuch_bauen.py
-Neues Handbuch vom Remote Midi Tool uebernehmen (Texte, Bilder, PDFs) und bauen:  python webseite/handbuch_bauen.py "<Ordner handbuch des Tools>"
+Die Texte liegen in quellen/ (Handbuch.md, midi-handbuch/) und in datenschutz.md. Nach jeder Aenderung daran oder an index.html:
+  python handbuch_bauen.py
+Neues Handbuch aus dem Tracker-Projekt uebernehmen und bauen:
+  python handbuch_bauen.py --tracker
+Neues Handbuch vom Remote Midi Tool uebernehmen (Texte, Bilder, PDFs) und bauen:
+  python handbuch_bauen.py "<Ordner handbuch des Tools>"
 """
 import glob
 import html
@@ -11,6 +13,8 @@ import os
 import re
 import shutil
 import sys
+
+from tracker import TRACKER
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE = """
@@ -154,9 +158,9 @@ def convert(md):
     return {k: ("\n".join(a), "\n".join(b)) for k, (a, b) in parts.items()}
 
 
-SEITEN = {"handbuch": ("Handbuch", "Manual", "docs/Handbuch.md", "Handbuch zum DigiHub Tracker: installieren, Räume einrichten, bedienen."),
-          "datenschutz": ("Datenschutz", "Privacy", "webseite/datenschutz.md", "Datenschutzerklärung der Webseite zum DigiHub Tracker."),
-          "midi-handbuch": ("MIDI-Tool: Handbuch", "MIDI tool: Manual", "docs/midi-handbuch", "Handbuch zum Remote Midi Tool: MIDI-Pulte in den Räumen einrichten und bedienen.")}
+SEITEN = {"handbuch": ("Handbuch", "Manual", "quellen/Handbuch.md", "Handbuch zum DigiHub Tracker: installieren, Räume einrichten, bedienen."),
+          "datenschutz": ("Datenschutz", "Privacy", "datenschutz.md", "Datenschutzerklärung der Webseite zum DigiHub Tracker."),
+          "midi-handbuch": ("MIDI-Tool: Handbuch", "MIDI tool: Manual", "quellen/midi-handbuch", "Handbuch zum Remote Midi Tool: MIDI-Pulte in den Räumen einrichten und bedienen.")}
 # Zeile unter dem Titel. Der Mac-Hinweis stimmt vor und nach der Veroeffentlichung von 1.10
 MIDI_KOPF = {"de": ("Beschreibt Programmversion {0} und Tracker {1}. Für den Mac gibt es das Programm ab Version 1.10.", "Handbuch als PDF", "DE", r"Kapitel (\d+)"),
              "en": ("Describes program version {0} and tracker {1}. The program is available for the Mac from version 1.10.", "Manual as PDF", "EN", r"chapter (\d+)")}
@@ -209,7 +213,7 @@ def midi(quelle, lang):
 
 def uebernehmen(ordner):
     """Handbuch des Tools hierher kopieren."""
-    for muster, ziel in (("??.html", os.path.join(HERE, "..", "docs", "midi-handbuch")), ("bilder/*.png", os.path.join(HERE, "midi")), ("*.pdf", os.path.join(HERE, "midi"))):
+    for muster, ziel in (("??.html", os.path.join(HERE, "quellen", "midi-handbuch")), ("bilder/*.png", os.path.join(HERE, "midi")), ("*.pdf", os.path.join(HERE, "midi"))):
         os.makedirs(ziel, exist_ok=True)
         dateien = glob.glob(os.path.join(glob.escape(ordner), muster))
         if not dateien:
@@ -297,11 +301,13 @@ for(const t of teile){{const feld=t.querySelector(".suche input");if(!feld)conti
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
+    if sys.argv[1:] == ["--tracker"]:
+        shutil.copyfile(os.path.join(TRACKER, "docs", "Handbuch.md"), os.path.join(HERE, "quellen", "Handbuch.md"))
+    elif len(sys.argv) > 1:
         uebernehmen(sys.argv[1])
     read = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
     for name, seite in SEITEN.items():
-        quelle = {k: read("..", seite[2], k + ".html") for k in ("de", "en")} if name == "midi-handbuch" else read("..", seite[2])
+        quelle = {k: read(seite[2], k + ".html") for k in ("de", "en")} if name == "midi-handbuch" else read(seite[2])
         page = build(read("index.html"), quelle, name)
         with open(os.path.join(HERE, name + ".html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(page)

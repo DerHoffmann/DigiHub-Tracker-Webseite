@@ -9,6 +9,8 @@ import threading
 import urllib.parse
 import webbrowser
 
+from tracker import updater
+
 ORDNER = os.path.dirname(os.path.abspath(__file__))
 SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html", "/midi-handbuch.html",
           "/video/hintergrund.mp4", "/video/hintergrund.jpg", "/video/promo.mp4", "/video/promo.jpg",
@@ -17,18 +19,11 @@ SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html", "/midi-hand
 
 def neueste():
     """Wie latest.php, nur zum Testen auf diesem PC (hier gibt es kein PHP). Der Zugang kommt aus dem Tracker."""
-    j = _updater().latest_info()
+    j = updater().latest_info()
     mac = j.get("macos") or {}
     quellen = {"windows": j.get("windows"), "linux": j.get("linux"), "mac_arm64": mac.get("arm64"), "mac_x86_64": mac.get("x86_64")}
     return {"version": j["version"], "datum": j.get("date", ""),
             "dateien": {k: {"name": d["file"], "groesse": d.get("size", 0)} for k, d in quellen.items() if d}}
-
-
-def _updater():
-    if os.path.dirname(ORDNER) not in sys.path:
-        sys.path.insert(0, os.path.dirname(ORDNER))
-    from scripte import updater
-    return updater
 
 
 class Seite(http.server.SimpleHTTPRequestHandler):
@@ -47,7 +42,7 @@ class Seite(http.server.SimpleHTTPRequestHandler):
             wahl = urllib.parse.parse_qs(teile.query).get("datei")
             if wahl and wahl[0] not in stand["dateien"]:
                 return self.antwort({"fehler": "gibt es nicht"}, 404)
-            quelle = _updater()._nc_get(stand["dateien"][wahl[0]]["name"], stream=True) if wahl else None
+            quelle = updater()._nc_get(stand["dateien"][wahl[0]]["name"], stream=True) if wahl else None
         except Exception:
             return self.antwort({"fehler": "nicht erreichbar"}, 503)
         if quelle is None:
