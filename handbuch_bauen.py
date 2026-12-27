@@ -227,6 +227,9 @@ def build(index, md, name):
         header = header.replace('href="index.html#midi"', 'href="index.html#midi" aria-current="true"')
     words = cut('<script id="sprache">', "</script>")
     footer = outer(cut("<footer", "</footer>"))
+    entwurf = re.search(r'<div class="note">.*?</div>\n', index)      # Streifen und noindex gibt es nur, solange index.html sie hat
+    entwurf = entwurf.group(0) if entwurf else ""
+    robots = '<meta name="robots" content="noindex">\n' if '<meta name="robots" content="noindex">' in index else ""
     icon = cut('<link rel="icon"', ">")
     style = cut("<style>", "</style>").replace("</style>", STYLE + (MIDI_STYLE if name == "midi-handbuch" else "") + "</style>")
     body = ""
@@ -252,12 +255,15 @@ def build(index, md, name):
 <title>{de} · DigiHub Tracker</title>
 {icon}
 <meta name="description" content="{zweck}">
-<meta name="robots" content="noindex">
+{robots}<meta name="theme-color" content="#c9291f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{de} · DigiHub Tracker">
+<meta property="og:description" content="{zweck}">
 {style}
 </head>
 <body>
 <a class="sprung" href="#hauptteil">Zum Inhalt springen</a>
-{header}
+{entwurf}{header}
 <main id="hauptteil" tabindex="-1">
 {body}</main>
 {footer}
