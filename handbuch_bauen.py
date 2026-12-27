@@ -1,10 +1,16 @@
 """Baut webseite/handbuch.html aus docs/Handbuch.md und webseite/datenschutz.html aus webseite/datenschutz.md. Kopf, Fuss und Farben kommen aus webseite/index.html.
 
+webseite/midi-handbuch.html entsteht aus docs/midi-handbuch/de.html und en.html, einer Kopie aus dem Projekt des Remote Midi Tools.
+
 Nach jeder Aenderung am Handbuch, an datenschutz.md oder an index.html einmal ausfuehren:  python webseite/handbuch_bauen.py
+Neues Handbuch vom Remote Midi Tool uebernehmen (Texte, Bilder, PDFs) und bauen:  python webseite/handbuch_bauen.py "<Ordner handbuch des Tools>"
 """
+import glob
 import html
 import os
 import re
+import shutil
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE = """
@@ -24,7 +30,23 @@ html{scroll-behavior:auto}
 .breit th,.breit td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}.breit thead th{border-top:0;border-bottom:2px solid var(--ink)}
 .hb summary{display:none}
 @media(max-width:820px){.hb{grid-template-columns:minmax(0,1fr)}.hb aside{position:static;max-height:none;padding:0}
-.hb summary{display:block;cursor:pointer;font-weight:700;padding:13px 16px;border:2px solid var(--ink);border-radius:6px}.hb aside a{padding:9px 0}.hb aside .u{padding-left:14px}}
+.hb summary{display:block;cursor:pointer;font-weight:700;padding:13px 16px;border:2px solid var(--ink);border-radius:6px} .hb aside a{padding:11px 0}.hb aside .u{padding-left:14px}
+.hb summary::after{content:"";float:right;width:9px;height:9px;margin:5px 4px 0 0;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.hb details[open] summary::after{margin-top:10px;transform:rotate(225deg)}}
+@media(max-width:560px){.hb h2{margin-top:48px}.breit table{font-size:15.5px}.breit th,.breit td{padding:9px 10px 9px 0;hyphens:auto;overflow-wrap:break-word}.breit td:last-child,.breit th:last-child{padding-right:0}.viele thead{display:none}.viele tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.viele tr:first-child{border-top:2px solid var(--ink)}.viele td{display:block;border:0;padding:3px 0}.viele td::before{content:attr(data-t) ": ";font-weight:700}
+.hb pre{padding:12px}.hb pre code{font-size:13.5px}}
+"""
+MIDI_STYLE = """
+.hb .tipp,.hb .achtung{margin:18px 0 0;padding:12px 18px;border-left:4px solid var(--ink);background:var(--soft)}.hb .achtung{border-color:var(--red)}
+.hb .stand{color:var(--mut)}.hb .pdf{margin-top:20px}.hb .pdf .btn{background:var(--red);color:#fff}
+.weg{display:flex;align-items:stretch;gap:14px;margin-top:20px;text-align:center}.weg div{flex:1;border:2px solid var(--ink);border-radius:8px;padding:14px}.weg i{align-self:center;font-style:normal;font-weight:700;color:var(--red)}.weg b{display:block}
+.bilder{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}.bilder figure{margin:0;flex:0 1 310px}.bilder img{display:block;width:100%;height:auto;border-radius:8px}.bilder figcaption{margin-top:6px;font-size:15px;color:var(--mut)}
+.pult{display:grid;grid-template-columns:repeat(8,1fr) 26px;gap:7px;width:620px;padding:18px;border-radius:10px;background:#14181f}
+.pult span{display:flex;align-items:center;justify-content:center;height:42px;border-radius:5px;background:#2b3240;color:#fff;font-size:13px;font-weight:700;line-height:1.05;text-align:center}
+.pult .r{width:22px;height:22px;border-radius:50%;align-self:center;background:#1f5b38}.pult .b{height:18px;border-radius:9px;background:#6b2430}
+.pult .start{background:#167a41}.pult .stop{background:#c62838}.pult .s{background:#2f5fd8}.pult .z{background:#b0560f}.pult .f{background:#8b2d38}.pult .w{background:#7d6b10}.pult .e{background:#27438f}.pult .frei{background:#e8ecf2;color:#222}
+@media(max-width:560px){.weg{flex-direction:column;gap:8px}.bilder figure{flex-basis:100%}.hb .pdf .btn{width:100%;justify-content:center}
+.pult{grid-template-columns:repeat(8,minmax(0,1fr)) 12px;gap:3px;width:100%;padding:8px}.pult span{height:34px;font-size:10px;border-radius:4px}.pult .r{width:12px;height:12px}.pult .b{height:10px}
+.pult span:nth-child(-n+8){height:70px;font-size:12px;writing-mode:vertical-rl;transform:rotate(180deg)}}
 """
 
 
@@ -111,7 +133,10 @@ def convert(md):
             while i < len(lines) and lines[i].startswith("|"):
                 i += 1
             row = lambda r, t: "<tr>" + "".join(f"<{t}>{inline(c)}</{t}>" for c in cells(r)) + "</tr>"
-            cur[0].append(f'<div class="breit"><table><thead>{row(lines[start], "th")}</thead><tbody>{"".join(row(r, "td") for r in lines[start + 2:i])}</tbody></table></div>')
+            titel = cells(lines[start])
+            if len(titel) > 3:                             # am Handy steht jede Zeile untereinander, mit dem Spaltentitel davor
+                row = lambda r, t: "<tr>" + "".join(f'<{t} data-t="{html.escape(n)}">{inline(c)}</{t}>' for n, c in zip(titel, cells(r))) + "</tr>"
+            cur[0].append(f'<div class="breit{" viele" if len(titel) > 3 else ""}"><table><thead>{row(lines[start], "th")}</thead><tbody>{"".join(row(r, "td") for r in lines[start + 2:i])}</tbody></table></div>')
             continue
         is_list = re.match(r" *(-|\d+\.) ", line)
         while i < len(lines) and lines[i].strip() and not lines[i].startswith(("#", "|", "```")) \
@@ -128,7 +153,67 @@ def convert(md):
 
 
 SEITEN = {"handbuch": ("Handbuch", "Manual", "docs/Handbuch.md", "Handbuch zum DigiHub Tracker: installieren, Räume einrichten, bedienen."),
-          "datenschutz": ("Datenschutz", "Privacy", "webseite/datenschutz.md", "Datenschutzerklärung der Webseite zum DigiHub Tracker.")}
+          "datenschutz": ("Datenschutz", "Privacy", "webseite/datenschutz.md", "Datenschutzerklärung der Webseite zum DigiHub Tracker."),
+          "midi-handbuch": ("MIDI-Tool: Handbuch", "MIDI tool: Manual", "docs/midi-handbuch", "Handbuch zum Remote Midi Tool: MIDI-Pulte in den Räumen einrichten und bedienen.")}
+# Zeile unter dem Titel. Der Mac-Hinweis stimmt vor und nach der Veroeffentlichung von 1.10
+MIDI_KOPF = {"de": ("Beschreibt Programmversion {0} und Tracker {1}. Für den Mac gibt es das Programm ab Version 1.10.", "Handbuch als PDF", "DE", r"Kapitel (\d+)"),
+             "en": ("Describes program version {0} and tracker {1}. The program is available for the Mac from version 1.10.", "Manual as PDF", "EN", r"chapter (\d+)")}
+
+
+def pult(namen):
+    """Das Bild vom APC mini mk2 mit der Startbelegung, im Tool zeichnet es pult.js."""
+    start, stop, f, w, e, frei, szene, zone = namen
+    oben = [("start", start), ("stop", stop), ("", ""), ("", ""), ("f", f), ("w", w), ("e", e), ("frei", frei)]
+    feld = ""
+    for r in range(8):
+        for c in range(8):
+            k, t = oben[c] if r == 0 else ("s", f"{szene} {c + 1}") if r == 1 and c < 5 else ("z", f"{zone} {c + 1}") if r == 4 and c < 6 else ("", "")
+            feld += f'<span class="{k}">{t}</span>'
+        feld += '<span class="r"></span>'
+    feld += '<span class="b"></span>' * 8
+    return f'<div class="breit" tabindex="0" role="img" aria-label="Akai APC mini mk2: {", ".join(namen)}"><div class="pult">{feld}</div></div>'
+
+
+def midi(quelle, lang):
+    """de.html / en.html des Tools -> (html, inhalt) im Aufbau dieser Seite. Englische Sprungziele heissen en-k1, ..."""
+    stand, pdf, kurz, kapitel = MIDI_KOPF[lang]
+    vor = "" if lang == "de" else "en-"
+    version = re.search(r"version ([\d.]+)", quelle, re.I).group(1)
+    tracker = re.search(r"DigiHub Tracker ([\d.]+\d)", quelle).group(1)
+    tipp = re.search(r'<div class="tipp">.*?</div>(?=</section>)', quelle, re.S).group(0)      # "Wo anfangen?" aus dem Inhalt
+    text, menu = "", ""
+    for nr, inhalt in re.findall(r'<section id="k(\d+)"[^>]*>(.*?)</section>', quelle, re.S):
+        zahl = [0]
+
+        def kopf(m):
+            unter = m.group(1) == "2"
+            zahl[0] += unter
+            ident = f"{vor}k{nr}" + (f"-{zahl[0]}" if unter else "")
+            nonlocal menu
+            menu += f'<a class="{"u" if unter else "k"}" href="#{ident}">{m.group(2)}</a>'
+            return f'<h{3 if unter else 2} id="{ident}">{m.group(2)}</h{3 if unter else 2}>'
+
+        text += re.sub(r"<h([12])>(.*?)</h\1>", kopf, inhalt) + "\n"
+    text = tipp + text
+    text = re.sub(kapitel, lambda m: f'<a href="#{vor}k{m.group(1)}">{m.group(0)}</a>', text)
+    text = re.sub(r'<div class="pult"[^>]*data-t="([^"]+)"></div>', lambda m: pult(m.group(1).split("|")), text)
+    text = text.replace("<table>", '<div class="breit"><table>').replace("</table>", "</table></div>")
+    text = re.sub(r"<pre>(.*?)</pre>", r"<pre><code>\1</code></pre>", text, flags=re.S)
+    text = re.sub(r'<img src="bilder/([^"]+)">(<figcaption>)(.*?)<', r'<img src="midi/\1" width="1040" height="1412" alt="\3">\2\3<', text)
+    text = re.sub(r"&(?!\w+;|#)", "&amp;", text)
+    datei = os.path.basename(glob.glob(os.path.join(HERE, "midi", f"*_{kurz}.pdf"))[0])
+    return (f'<p class="stand">{stand.format(version, tracker)}</p><p class="pdf"><a class="btn" href="midi/{datei}">{pdf}</a></p>\n' + text, menu)
+
+
+def uebernehmen(ordner):
+    """Handbuch des Tools hierher kopieren."""
+    for muster, ziel in (("??.html", os.path.join(HERE, "..", "docs", "midi-handbuch")), ("bilder/*.png", os.path.join(HERE, "midi")), ("*.pdf", os.path.join(HERE, "midi"))):
+        os.makedirs(ziel, exist_ok=True)
+        dateien = glob.glob(os.path.join(glob.escape(ordner), muster))
+        if not dateien:
+            sys.exit(f"In {ordner} fehlt {muster}")
+        for d in dateien:
+            shutil.copyfile(d, os.path.join(ziel, os.path.basename(d)))
 
 
 def build(index, md, name):
@@ -136,13 +221,18 @@ def build(index, md, name):
     cut = lambda a, b: index[index.index(a):index.index(b, index.index(a)) + len(b)]
     outer = lambda t: re.sub(r'href="#', 'href="index.html#', t)
     header = outer(cut("<header>", "</header>")).replace(f'href="{name}.html"', f'href="{name}.html" aria-current="page"')
+    if name == "midi-handbuch":
+        header = header.replace('href="index.html#midi"', 'href="index.html#midi" aria-current="true"')
     words = cut('<script id="sprache">', "</script>")
     footer = outer(cut("<footer", "</footer>"))
     icon = cut('<link rel="icon"', ">")
-    style = cut("<style>", "</style>").replace("</style>", STYLE + "</style>")
+    style = cut("<style>", "</style>").replace("</style>", STYLE + (MIDI_STYLE if name == "midi-handbuch" else "") + "</style>")
     body = ""
     for key, lang, title, toc, other in (("deutsch", "de", de, "Inhalt", ""), ("english", "en", en, "Contents", " hidden")):
-        text, menu = convert(md)[key]
+        text, menu = midi(md[lang], lang) if name == "midi-handbuch" else convert(md)[key]
+        if name == "handbuch":
+            text = ('<p>Das Remote Midi Tool hat ein <a href="midi-handbuch.html">eigenes Handbuch</a>.</p>\n' if lang == "de" else
+                    '<p>The Remote Midi Tool has <a href="midi-handbuch.html">its own manual</a>.</p>\n') + text
         body += f"""<section class="band teil" id="{key}" lang="{lang}"{other}><div class="in hb">
 <aside><details open><summary>{toc}</summary><nav style="display:block" aria-label="{toc}">{menu}</nav></details></aside>
 <article><h1>{title}</h1>
@@ -187,9 +277,12 @@ if(matchMedia("(max-width:820px)").matches)for(const d of document.querySelector
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        uebernehmen(sys.argv[1])
     read = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
     for name, seite in SEITEN.items():
-        page = build(read("index.html"), read("..", seite[2]), name)
+        quelle = {k: read("..", seite[2], k + ".html") for k in ("de", "en")} if name == "midi-handbuch" else read("..", seite[2])
+        page = build(read("index.html"), quelle, name)
         with open(os.path.join(HERE, name + ".html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(page)
         ids = set(re.findall(r'id="([^"]+)"', page))
