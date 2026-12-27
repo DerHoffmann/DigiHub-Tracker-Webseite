@@ -20,7 +20,9 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist
 
 ### Download
 
-Klickst du auf einen Download, holt unser Webserver die Datei aus unserem Speicher und schickt sie dir. Dein Browser verbindet sich dabei nur mit unserem Webserver, deine IP-Adresse geht nicht an andere Anbieter. Es gilt dasselbe wie beim Aufruf der Webseite. Eine Anmeldung ist nicht nötig.
+Klickst du auf einen Download des Trackers, holt unser Webserver die Datei aus unserem Speicher und schickt sie dir. Dein Browser verbindet sich dabei nur mit unserem Webserver, deine IP-Adresse geht nicht an andere Anbieter. Es gilt dasselbe wie beim Aufruf der Webseite. Eine Anmeldung ist nicht nötig.
+
+Das Remote Midi Tool liegt dagegen bei GitHub (GitHub, Inc., USA). Klickst du dort auf einen Download, verbindet sich dein Browser direkt mit GitHub, und GitHub erhält dabei deine IP-Adresse. Es gilt die [Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (englisch).
 
 ### Gemerkte Sprache
 
@@ -32,7 +34,7 @@ Schreibst du uns oder rufst an, verarbeiten wir deine Angaben, um deine Anfrage 
 
 ### Links zu anderen Seiten
 
-Die Webseite verlinkt auf andere Anbieter, zum Beispiel vMix und NDI. Erst wenn du einen Link anklickst, werden Daten an diesen Anbieter übertragen. Dort gilt dessen Datenschutzerklärung.
+Die Webseite verlinkt auf andere Anbieter, zum Beispiel GitHub, vMix und NDI. Erst wenn du einen Link anklickst, werden Daten an diesen Anbieter übertragen. Dort gilt dessen Datenschutzerklärung.
 
 ### Deine Rechte
 
@@ -66,7 +68,9 @@ The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to offer the we
 
 ### Download
 
-If you click a download, our web server fetches the file from our storage and sends it to you. Your browser only connects to our web server, and your IP address is not passed on to other providers. The same applies as for visiting the website. No registration is needed.
+If you click a download of the tracker, our web server fetches the file from our storage and sends it to you. Your browser only connects to our web server, and your IP address is not passed on to other providers. The same applies as for visiting the website. No registration is needed.
+
+The Remote Midi Tool, however, is hosted by GitHub (GitHub, Inc., USA). If you click one of its downloads, your browser connects directly to GitHub, and GitHub receives your IP address. The [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies.
 
 ### Remembered language
 
@@ -78,7 +82,7 @@ If you write to us or call, we process your details to answer your request. The 
 
 ### Links to other websites
 
-The website links to other providers, for example vMix and NDI. Data is only sent to them when you click a link. Their own privacy policy applies there.
+The website links to other providers, for example GitHub, vMix and NDI. Data is only sent to them when you click a link. Their own privacy policy applies there.
 
 ### Your rights
 

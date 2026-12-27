@@ -17,7 +17,7 @@ STYLE = """
 html{scroll-behavior:auto}
 .hb{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
 .hb aside{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding-right:8px;font-size:16px}
-.hb aside a{display:block;padding:5px 0;text-decoration:none}.hb aside a:hover{text-decoration:underline}
+.hb aside a[hidden]{display:none!important}.hb aside a{display:block;padding:5px 0;text-decoration:none}.hb aside a:hover{text-decoration:underline}
 .hb aside .k{font-weight:700;margin-top:12px}.hb aside .u{padding-left:14px;color:var(--mut)}
 .hb article>*{max-width:78ch}.hb article>.breit{max-width:none}
 .hb h2{margin:64px 0 0;padding-top:20px;border-top:3px solid var(--red);font-size:clamp(26px,3vw,34px)}.hb h2:first-of-type{margin-top:32px}
@@ -29,8 +29,10 @@ html{scroll-behavior:auto}
 .breit{overflow-x:auto;margin-top:16px}.breit table{border-collapse:collapse;width:100%;font-size:16px}
 .breit th,.breit td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}.breit thead th{border-top:0;border-bottom:2px solid var(--ink)}
 .hb summary{display:none}
+.suche{padding-top:4px}
+.suche label{display:block;font-weight:700}.suche input{width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font:inherit}.suche p{margin:6px 0 0;color:var(--mut)}
 @media(max-width:820px){.hb{grid-template-columns:minmax(0,1fr)}.hb aside{position:static;max-height:none;padding:0}
-.hb summary{display:block;cursor:pointer;font-weight:700;padding:13px 16px;border:2px solid var(--ink);border-radius:6px} .hb aside a{padding:11px 0}.hb aside .u{padding-left:14px}
+.hb summary{display:block;cursor:pointer;font-weight:700;padding:13px 16px;border:2px solid var(--ink);border-radius:6px} .suche{padding-top:14px}.hb aside a{padding:11px 0}.hb aside .u{padding-left:14px}
 .hb summary::after{content:"";float:right;width:9px;height:9px;margin:5px 4px 0 0;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.hb details[open] summary::after{margin-top:10px;transform:rotate(225deg)}}
 @media(max-width:560px){.hb h2{margin-top:48px}.breit table{font-size:15.5px}.breit th,.breit td{padding:9px 10px 9px 0;hyphens:auto;overflow-wrap:break-word}.breit td:last-child,.breit th:last-child{padding-right:0}.viele thead{display:none}.viele tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.viele tr:first-child{border-top:2px solid var(--ink)}.viele td{display:block;border:0;padding:3px 0}.viele td::before{content:attr(data-t) ": ";font-weight:700}
 .hb pre{padding:12px}.hb pre code{font-size:13.5px}}
@@ -233,8 +235,10 @@ def build(index, md, name):
         if name == "handbuch":
             text = ('<p>Das Remote Midi Tool hat ein <a href="midi-handbuch.html">eigenes Handbuch</a>.</p>\n' if lang == "de" else
                     '<p>The Remote Midi Tool has <a href="midi-handbuch.html">its own manual</a>.</p>\n') + text
+        suche = "" if name == "datenschutz" else (f'<div class="suche"><label>{"Im Handbuch suchen" if lang == "de" else "Search the manual"}'
+                                                  '<input type="search" autocomplete="off"></label><p role="status"></p></div>')
         body += f"""<section class="band teil" id="{key}" lang="{lang}"{other}><div class="in hb">
-<aside><details open><summary>{toc}</summary><nav style="display:block" aria-label="{toc}">{menu}</nav></details></aside>
+<aside><details open><summary>{toc}</summary>{suche}<nav style="display:block" aria-label="{toc}">{menu}</nav></details></aside>
 <article><h1>{title}</h1>
 {text}
 </article></div></section>
@@ -252,8 +256,9 @@ def build(index, md, name):
 {style}
 </head>
 <body>
+<a class="sprung" href="#hauptteil">Zum Inhalt springen</a>
 {header}
-<main>
+<main id="hauptteil" tabindex="-1">
 {body}</main>
 {footer}
 {words}
@@ -268,7 +273,16 @@ addEventListener("sprache",e=>{{const alt=teile.find(x=>!x.hidden),neu=teile.fin
   if(e.detail){{history.replaceState(null,"",location.pathname);nr<0?scrollTo(0,0):koepfe(neu)[nr]?.scrollIntoView()}}}});
 addEventListener("hashchange",springe);addEventListener("DOMContentLoaded",()=>setTimeout(springe));
 /* Am Handy ist das Inhaltsverzeichnis zugeklappt und schliesst nach der Wahl */
-if(matchMedia("(max-width:820px)").matches)for(const d of document.querySelectorAll(".hb details")){{d.open=false;d.addEventListener("click",e=>{{if(e.target.closest("a"))d.open=false}})}}
+const schmal=matchMedia("(max-width:820px)"),falten=()=>{{for(const d of document.querySelectorAll(".hb details"))d.open=!schmal.matches}};
+falten();schmal.addEventListener("change",falten);
+for(const d of document.querySelectorAll(".hb details"))d.addEventListener("click",e=>{{if(schmal.matches&&e.target.closest("a"))d.open=false}});
+/* Suche: im Inhaltsverzeichnis bleiben nur die Abschnitte stehen, in denen alle Woerter vorkommen */
+for(const t of teile){{const feld=t.querySelector(".suche input");if(!feld)continue;
+  const links=[...t.querySelectorAll("aside nav a")],texte=new Map;let id="";
+  for(const e of t.querySelector("article").children){{if(e.id&&links.some(a=>a.hash==="#"+encodeURIComponent(e.id)||a.getAttribute("href")==="#"+e.id))id=e.id;texte.set(id,(texte.get(id)||"")+" "+e.textContent.toLowerCase())}}
+  feld.oninput=()=>{{const w=feld.value.toLowerCase().split(/\\s+/).filter(Boolean);let n=0;
+    for(const a of links){{const da=w.every(x=>(texte.get(a.getAttribute("href").slice(1))||"").includes(x));a.hidden=!da;n+=da}}
+    t.querySelector(".suche p").textContent=!w.length?"":n?tr(n+(n===1?" Abschnitt":" Abschnitte"),n+(n===1?" section":" sections")):tr("Nichts gefunden. Versuch ein anderes Wort.","Nothing found. Try another word.")}}}}
 }}
 </script>
 </body>
