@@ -87,6 +87,7 @@ dt{font-weight:700}dd{margin:0}
 .bar{height:12px;background:#dcd7d5;margin-top:4px}.bar i{display:block;height:100%;background:var(--red)}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px 56px;margin-top:32px}
 .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:32px}
+#midi-dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 .dl div{border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;align-items:flex-start}
 .dl p{margin:6px 0 18px;color:var(--mut)}.dl .btn{margin-top:auto;background:var(--red);color:#fff}
 .dl .nochmal{justify-self:start;margin:0;border:0;font:inherit;font-weight:700;cursor:pointer}
@@ -269,15 +270,20 @@ const EN={"Entwurf: Diese Webseite ist noch nicht fertig. Die Zahlen in der Stat
 "(englisch) und plane für Auto Tracking etwas Luft ein. Auf einem Raspberry Pi läuft der Tracker nicht.":"and leave some headroom for Auto Tracking. The tracker does not run on a Raspberry Pi.",
 "Tracker mit einem MIDI-Pult steuern":"Control the tracker with a MIDI desk",
 "Das Remote Midi Tool verbindet ein MIDI-Pult im Raum über das Netzwerk mit dem Tracker. Die Tasten schalten zum Beispiel Zonen und Szenen, und ihre Lichter zeigen, was gerade aktiv ist. Was jede Taste macht, stellst du im Tracker ein.":"The Remote Midi Tool connects a MIDI desk in the room to the tracker over the network. The buttons switch zones and scenes, for example, and their lights show what is active. You set what each button does in the tracker.",
-"Getestet ist es mit dem Akai APC mini mk2. Profile für 14 weitere Geräte sind dabei, aber noch nicht am echten Gerät getestet. Du brauchst den Tracker ab Version 1.63 mit eingeschaltetem Modul „Remote MIDI“.":"It has been tested with the Akai APC mini mk2. Profiles for 14 more devices are included but not yet tested on the real devices. You need tracker version 1.63 or later with the “Remote MIDI” module switched on.",
-"Linux und Raspberry Pi":"Linux and Raspberry Pi",
+"Getestet ist es mit dem Akai APC mini mk2. Beim Ableton Push der ersten Generation sind die Tasten am echten Gerät geprüft. Profile für 14 weitere Geräte sind dabei, aber noch nicht am echten Gerät getestet. Du brauchst den Tracker ab Version 1.63 mit eingeschaltetem Modul „Remote MIDI“.":"It has been tested with the Akai APC mini mk2. On the first generation Ableton Push, the buttons were checked on the real device. Profiles for 14 more devices are included but not yet tested on the real devices. You need tracker version 1.63 or later with the “Remote MIDI” module switched on.",
+"Fertiges Abbild für die SD-Karte, etwa 590 MB. Einrichten mit dem Handy, ohne Terminal":"Ready-made image for the SD card, about 590 MB. Set it up with your phone, no terminal needed",
+"SD-Karten-Abbild laden":"Get the SD card image",
+"So geht es mit dem Raspberry Pi 3, 4, 5 oder Zero 2 W:":"How it works with the Raspberry Pi 3, 4, 5 or Zero 2 W:",
+"Schreibe das Abbild mit":"Write the image with","oder":"or",
+"auf eine SD-Karte mit mindestens 8 GB. Dabei wird alles auf der Karte gelöscht. Nach dem Start verbindest du dein Handy mit dem WLAN „DigiHub-Midi-…“, und die Einrichtung öffnet sich.":"to an SD card with at least 8 GB. This erases everything on the card. After the start, connect your phone to the Wi-Fi “DigiHub-Midi-…” and the setup page opens.",
+"Startpasswort und alle Schritte im Handbuch":"Start password and all steps in the manual",
 "Alle Downloads auf GitHub":"All downloads on GitHub",
 "MIDI-Tool":"MIDI tool",
 "Setup zum Installieren, ohne Administratorrechte":"Installer, no administrator rights needed",
 "Setup für Windows laden":"Get the setup for Windows",
 "Mac mit Apple-Chip. Noch nicht an einem echten Mac mit Pult getestet":"Mac with Apple silicon. Not yet tested on a real Mac with a desk",
 "Für macOS laden":"Get it for macOS",
-"Läuft als Dienst ohne Fenster. Im Terminal starten mit":"Runs as a service without a window. Start it in the terminal with",
+"Läuft als Dienst ohne Fenster, auch auf einem schon eingerichteten Raspberry Pi. Im Terminal starten mit":"Runs as a service without a window, also on a Raspberry Pi that is already set up. Start it in the terminal with",
 "Für Linux laden":"Get it for Linux",
 "Alle Dateien kommen von GitHub. Für Windows gibt es auch ein":"All files come from GitHub. For Windows there is also a",
 "Programm ohne Installation":"program that needs no installation",
