@@ -1,6 +1,6 @@
-"""Baut handbuch.html, midi-handbuch.html und datenschutz.html. Kopf, Fuss und Farben kommen aus index.html.
+"""Baut handbuch.html, midi-handbuch.html, midi-tool.html und datenschutz.html. Kopf, Fuss und Farben kommen aus index.html.
 
-Die Texte liegen in quellen/ (Handbuch.md, midi-handbuch/) und in datenschutz.md. Nach jeder Aenderung daran oder an index.html:
+Die Texte liegen in quellen/ (Handbuch.md, midi-handbuch/, midi-tool.html) und in datenschutz.md. Nach jeder Aenderung daran oder an index.html:
   python handbuch_bauen.py
 Neues Handbuch aus dem Tracker-Projekt uebernehmen und bauen:
   python handbuch_bauen.py --tracker
@@ -53,6 +53,13 @@ MIDI_STYLE = """
 @media(max-width:560px){.weg{flex-direction:column;gap:8px}.bilder figure{flex-basis:100%}.hb .pdf .btn{width:100%;justify-content:center}
 .pult{grid-template-columns:repeat(8,minmax(0,1fr)) 12px;gap:3px;width:100%;padding:8px}.pult span{height:34px;font-size:10px;border-radius:4px}.pult .r{width:12px;height:12px}.pult .b{height:10px}
 .pult span:nth-child(-n+8){height:70px;font-size:12px;writing-mode:vertical-rl;transform:rotate(180deg)}}
+"""
+TOOL_STYLE = """
+.hero::before{display:none}
+.hero .in.tool{grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(24px,6vw,96px)}
+.tool video{display:block;width:100%;aspect-ratio:9/16;border-radius:6px;background:var(--red)}.tool .plan p{margin:8px 2px 0;font-size:15px}
+#midi-dl{margin-top:20px}
+@media(max-width:700px){.hero .in.tool{grid-template-columns:minmax(0,1fr)}.tool .plan{width:100%;max-width:344px;margin:auto}}
 """
 
 
@@ -160,7 +167,8 @@ def convert(md):
 
 SEITEN = {"handbuch": ("Handbuch", "Manual", "quellen/Handbuch.md", "Handbuch zum DigiHub Tracker: installieren, Räume einrichten, bedienen."),
           "datenschutz": ("Datenschutz", "Privacy", "datenschutz.md", "Datenschutzerklärung der Webseite zum DigiHub Tracker."),
-          "midi-handbuch": ("MIDI-Tool: Handbuch", "MIDI tool: Manual", "quellen/midi-handbuch", "Handbuch zum Remote Midi Tool: MIDI-Pulte in den Räumen einrichten und bedienen.")}
+          "midi-handbuch": ("MIDI-Tool: Handbuch", "MIDI tool: Manual", "quellen/midi-handbuch", "Handbuch zum Remote Midi Tool: MIDI-Pulte in den Räumen einrichten und bedienen."),
+          "midi-tool": ("Remote Midi Tool", "Remote Midi Tool", "quellen/midi-tool.html", "Remote Midi Tool: den DigiHub Tracker mit einem MIDI-Pult steuern. Video, Download und Handbuch.")}
 # Zeile unter dem Titel. Der Mac-Hinweis stimmt vor und nach der Veroeffentlichung von 1.10
 MIDI_KOPF = {"de": ("Beschreibt Programmversion {0} und Tracker {1}. Für den Mac gibt es das Programm ab Version 1.10.", "Handbuch als PDF", "DE", r"Kapitel (\d+)"),
              "en": ("Describes program version {0} and tracker {1}. The program is available for the Mac from version 1.10.", "Manual as PDF", "EN", r"chapter (\d+)")}
@@ -222,22 +230,52 @@ def uebernehmen(ordner):
             shutil.copyfile(d, os.path.join(ziel, os.path.basename(d)))
 
 
+HANDBUCH_SKRIPT = """<script>
+{
+/* Ein Sprungziel bestimmt die Sprache. Der Knopf oben wechselt zur selben Stelle in der anderen Sprache */
+const teile=[...document.querySelectorAll(".teil")],koepfe=t=>[...t.querySelectorAll("h2,h3,h4")];
+const ziel=()=>document.getElementById(decodeURIComponent(location.hash.slice(1)));
+const springe=()=>{const z=ziel(),t=z&&z.closest(".teil");if(!t)return;if(t.lang!==SPRACHE)sprache(t.lang);z===t?scrollTo(0,0):z.scrollIntoView()};
+addEventListener("sprache",e=>{const alt=teile.find(x=>!x.hidden),neu=teile.find(x=>x.lang===SPRACHE);if(alt===neu)return;
+  const nr=koepfe(alt).filter(h=>h.getBoundingClientRect().top<120).length-1;alt.hidden=true;neu.hidden=false;
+  if(e.detail){history.replaceState(null,"",location.pathname);nr<0?scrollTo(0,0):koepfe(neu)[nr]?.scrollIntoView()}});
+addEventListener("hashchange",springe);addEventListener("DOMContentLoaded",()=>setTimeout(springe));
+/* Am Handy ist das Inhaltsverzeichnis zugeklappt und schliesst nach der Wahl */
+const schmal=matchMedia("(max-width:820px)"),falten=()=>{for(const d of document.querySelectorAll(".hb details"))d.open=!schmal.matches};
+falten();schmal.addEventListener("change",falten);
+for(const d of document.querySelectorAll(".hb details"))d.addEventListener("click",e=>{if(schmal.matches&&e.target.closest("a"))d.open=false});
+/* Suche: im Inhaltsverzeichnis bleiben nur die Abschnitte stehen, in denen alle Woerter vorkommen */
+for(const t of teile){const feld=t.querySelector(".suche input");if(!feld)continue;
+  const links=[...t.querySelectorAll("aside nav a")],texte=new Map;let id="";
+  for(const e of t.querySelector("article").children){if(e.id&&links.some(a=>a.hash==="#"+encodeURIComponent(e.id)||a.getAttribute("href")==="#"+e.id))id=e.id;texte.set(id,(texte.get(id)||"")+" "+e.textContent.toLowerCase())}
+  feld.oninput=()=>{const w=feld.value.toLowerCase().split(/\\s+/).filter(Boolean);let n=0;
+    for(const a of links){const da=w.every(x=>(texte.get(a.getAttribute("href").slice(1))||"").includes(x));a.hidden=!da;n+=da}
+    t.querySelector(".suche p").textContent=!w.length?"":n?tr(n+(n===1?" Abschnitt":" Abschnitte"),n+(n===1?" section":" sections")):tr("Nichts gefunden. Versuch ein anderes Wort.","Nothing found. Try another word.")}}
+}
+</script>"""
+
+
 def build(index, md, name):
     de, en, quelle, zweck = SEITEN[name]
     cut = lambda a, b: index[index.index(a):index.index(b, index.index(a)) + len(b)]
     outer = lambda t: re.sub(r'href="#', 'href="index.html#', t)
     header = outer(cut("<header>", "</header>")).replace(f'href="{name}.html"', f'href="{name}.html" aria-current="page"')
     if name == "midi-handbuch":
-        header = header.replace('href="index.html#midi"', 'href="index.html#midi" aria-current="true"')
+        header = header.replace('href="midi-tool.html"', 'href="midi-tool.html" aria-current="true"')
     words = cut('<script id="sprache">', "</script>")
     footer = outer(cut("<footer", "</footer>"))
     entwurf = re.search(r'<div class="note">.*?</div>\n', index)      # Streifen und noindex gibt es nur, solange index.html sie hat
     entwurf = entwurf.group(0) if entwurf else ""
     robots = '<meta name="robots" content="noindex">\n' if '<meta name="robots" content="noindex">' in index else ""
     icon = cut('<link rel="icon"', ">")
-    style = cut("<style>", "</style>").replace("</style>", STYLE + (MIDI_STYLE if name == "midi-handbuch" else "") + "</style>")
-    body = ""
-    for key, lang, title, toc, other in (("deutsch", "de", de, "Inhalt", ""), ("english", "en", en, "Contents", " hidden")):
+    style = cut("<style>", "</style>").replace("</style>", (TOOL_STYLE if name == "midi-tool" else STYLE + (MIDI_STYLE if name == "midi-handbuch" else "")) + "</style>")
+    body, skript = "", ""
+    if name == "midi-tool":                      # deutsche Texte stehen in der Quelle, die englischen im Woerterbuch von index.html
+        body, skript = md.split("<script>", 1)
+        skript = "<script>" + skript.rstrip()
+        fehlt = [t for t in (" ".join(html.unescape(x).split()) for x in re.findall(r">([^<]+)<", body)) if re.search(r"[a-zäöü]{3}", t) and f'"{t}":' not in words]
+        print("ohne Englisch:", fehlt)
+    for key, lang, title, toc, other in (("deutsch", "de", de, "Inhalt", ""), ("english", "en", en, "Contents", " hidden")) if not body else ():
         text, menu = midi(md[lang], lang) if name == "midi-handbuch" else convert(md)[key]
         if name == "handbuch":
             text = ('<p>Das Remote Midi Tool hat ein <a href="midi-handbuch.html">eigenes Handbuch</a>.</p>\n' if lang == "de" else
@@ -272,29 +310,7 @@ def build(index, md, name):
 {body}</main>
 {footer}
 {words}
-<script>
-{{
-/* Ein Sprungziel bestimmt die Sprache. Der Knopf oben wechselt zur selben Stelle in der anderen Sprache */
-const teile=[...document.querySelectorAll(".teil")],koepfe=t=>[...t.querySelectorAll("h2,h3,h4")];
-const ziel=()=>document.getElementById(decodeURIComponent(location.hash.slice(1)));
-const springe=()=>{{const z=ziel(),t=z&&z.closest(".teil");if(!t)return;if(t.lang!==SPRACHE)sprache(t.lang);z===t?scrollTo(0,0):z.scrollIntoView()}};
-addEventListener("sprache",e=>{{const alt=teile.find(x=>!x.hidden),neu=teile.find(x=>x.lang===SPRACHE);if(alt===neu)return;
-  const nr=koepfe(alt).filter(h=>h.getBoundingClientRect().top<120).length-1;alt.hidden=true;neu.hidden=false;
-  if(e.detail){{history.replaceState(null,"",location.pathname);nr<0?scrollTo(0,0):koepfe(neu)[nr]?.scrollIntoView()}}}});
-addEventListener("hashchange",springe);addEventListener("DOMContentLoaded",()=>setTimeout(springe));
-/* Am Handy ist das Inhaltsverzeichnis zugeklappt und schliesst nach der Wahl */
-const schmal=matchMedia("(max-width:820px)"),falten=()=>{{for(const d of document.querySelectorAll(".hb details"))d.open=!schmal.matches}};
-falten();schmal.addEventListener("change",falten);
-for(const d of document.querySelectorAll(".hb details"))d.addEventListener("click",e=>{{if(schmal.matches&&e.target.closest("a"))d.open=false}});
-/* Suche: im Inhaltsverzeichnis bleiben nur die Abschnitte stehen, in denen alle Woerter vorkommen */
-for(const t of teile){{const feld=t.querySelector(".suche input");if(!feld)continue;
-  const links=[...t.querySelectorAll("aside nav a")],texte=new Map;let id="";
-  for(const e of t.querySelector("article").children){{if(e.id&&links.some(a=>a.hash==="#"+encodeURIComponent(e.id)||a.getAttribute("href")==="#"+e.id))id=e.id;texte.set(id,(texte.get(id)||"")+" "+e.textContent.toLowerCase())}}
-  feld.oninput=()=>{{const w=feld.value.toLowerCase().split(/\\s+/).filter(Boolean);let n=0;
-    for(const a of links){{const da=w.every(x=>(texte.get(a.getAttribute("href").slice(1))||"").includes(x));a.hidden=!da;n+=da}}
-    t.querySelector(".suche p").textContent=!w.length?"":n?tr(n+(n===1?" Abschnitt":" Abschnitte"),n+(n===1?" section":" sections")):tr("Nichts gefunden. Versuch ein anderes Wort.","Nothing found. Try another word.")}}}}
-}}
-</script>
+{skript or HANDBUCH_SKRIPT}
 </body>
 </html>
 """

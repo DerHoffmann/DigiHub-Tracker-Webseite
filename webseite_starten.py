@@ -12,9 +12,10 @@ import webbrowser
 from tracker import updater
 
 ORDNER = os.path.dirname(os.path.abspath(__file__))
-SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html", "/midi-handbuch.html",
+SEITEN = ("/", "/index.html", "/handbuch.html", "/datenschutz.html", "/midi-handbuch.html", "/midi-tool.html",
           "/video/hintergrund.mp4", "/video/hintergrund.jpg", "/video/promo.mp4", "/video/promo.jpg",
-          "/video/tagungshaus.mp4", "/video/tagungshaus.jpg") + tuple("/midi/" + d for d in os.listdir(os.path.join(ORDNER, "midi")))
+          "/video/tagungshaus.mp4", "/video/tagungshaus.jpg",
+          "/video/midi-tool.mp4", "/video/midi-tool.jpg") + tuple("/midi/" + d for d in os.listdir(os.path.join(ORDNER, "midi")))
 
 
 def neueste():

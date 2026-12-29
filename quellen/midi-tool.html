@@ -1,0 +1,45 @@
+<section class="hero band"><div class="in tool">
+<div><h1>Remote Midi Tool</h1>
+<p>Steuere den DigiHub Tracker mit einem MIDI-Pult. Die Tasten schalten Zonen und Szenen, und ihre Lichter zeigen, was gerade aktiv ist.</p>
+<div class="btns"><a class="btn" href="#laden">Herunterladen</a><a class="btn two" href="midi-handbuch.html">Handbuch zum MIDI-Tool</a></div></div>
+<div class="plan"><video controls playsinline preload="none" poster="video/midi-tool.jpg" src="video/midi-tool.mp4" aria-label="Video: Remote Midi Tool" data-en="Video: Remote Midi Tool"></video>
+<p class="mut">56 Sekunden, mit Ton und Untertiteln, auf Deutsch.</p></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Was du damit machst</h2>
+<div class="feat">
+<div><h3>Tasten frei belegen</h3><p>Du legst im Tracker fest, was jede Taste macht: Raum starten, Szene wählen oder Zone halten.</p></div>
+<div><h3>Lautstärke in vMix</h3><p>Die Drehregler am Ableton Push ändern die Lautstärke in vMix, ohne dass der Ton springt.</p></div>
+<div><h3>Alles auf dem Display</h3><p>Das Display am Ableton Push zeigt Raum, Szene, Zone und Restzeit.</p></div>
+<div><h3>Licht, das sich zurücknimmt</h3><p>Drückt länger niemand eine Taste, werden die Lichter dunkler oder gehen aus. Nach wie vielen Minuten, stellst du im Tracker ein.</p></div>
+<div><h3>Auch ohne PC am Pult</h3><p>Ein Raspberry Pi reicht. Das fertige Abbild kommt auf die SD-Karte, eingerichtet wird mit dem Handy.</p></div>
+<div><h3>Schnell verbunden</h3><p>Am Raspberry Pi scannst du den Code aus dem Tracker mit dem Handy, dann ist das Pult verbunden.</p></div>
+</div></div></section>
+
+<section class="band soft"><div class="in"><h2>Welche Pulte gehen?</h2>
+<p>Getestet ist es mit dem Akai APC mini mk2 und dem Ableton Push der ersten Generation. Profile für 14 weitere Geräte sind dabei, aber noch nicht am echten Gerät getestet.</p>
+<p>Du brauchst den Tracker ab Version 1.63 mit eingeschaltetem Modul „Remote MIDI“. Drehregler und Display am Ableton Push brauchen Version 1.68 oder neuer.</p>
+<p class="mut">Der Raspberry Pi ist zum Teil nur simuliert getestet, zum Beispiel das Scannen des Codes.</p></div></section>
+
+<section class="band" id="laden"><div class="in"><h2>Remote Midi Tool herunterladen</h2>
+<div class="dl" id="midi-dl"><div><h3>Windows</h3><p>Setup zum Installieren, ohne Administratorrechte</p><a class="btn" data-endung="_Setup_*.exe" href="https://github.com/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/download/v1.13/DigiHub-Tracker-Remote-Midi-Tool_Setup_1.13.exe">Setup für Windows laden</a></div>
+<div><h3>macOS<span class="beta">Beta</span></h3><p>Mac mit Apple-Chip. Noch nicht an einem echten Mac mit Pult getestet</p><a class="btn" data-endung="_mac_arm64.dmg" href="https://github.com/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/download/v1.13/DigiHub-Tracker-Remote-Midi-Tool_1.13_mac_arm64.dmg">Für macOS laden</a></div>
+<div><h3>Raspberry Pi</h3><p>Fertiges Abbild für die SD-Karte, etwa 590 MB. Einrichten mit dem Handy, ohne Terminal</p><a class="btn" data-endung="_raspberry-pi.img.xz" href="https://github.com/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/download/v1.13/DigiHub-Tracker-Remote-Midi-Tool_1.13_raspberry-pi.img.xz">SD-Karten-Abbild laden</a></div>
+<div><h3>Linux</h3><p>Läuft als Dienst ohne Fenster, auch auf einem schon eingerichteten Raspberry Pi. Im Terminal starten mit <code>sudo sh install.sh</code></p><a class="btn" href="https://github.com/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/latest/download/install.sh">Für Linux laden</a></div></div>
+<p><b>So geht es mit dem Raspberry Pi 3, 4, 5 oder Zero 2 W:</b> Schreibe das Abbild mit <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">Raspberry Pi Imager</a> oder <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a> auf eine SD-Karte mit mindestens 8 GB. Dabei wird alles auf der Karte gelöscht. Nach dem Start verbindest du dein Handy mit dem WLAN „DigiHub-Midi-…“, und die Einrichtung öffnet sich. <a id="midi-pi" href="midi-handbuch.html#k6">Startpasswort und alle Schritte im Handbuch</a></p>
+<p>Alle Dateien kommen von GitHub. Für Windows gibt es auch ein <a href="https://github.com/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/latest/download/DigiHub-Tracker-Remote-Midi-Tool.exe">Programm ohne Installation</a>. <a href="https://github.com/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/latest" target="_blank" rel="noopener">Alle Downloads auf GitHub</a></p>
+<p>Installieren, verbinden, Tasten belegen und Fehler finden: <a href="midi-handbuch.html"><b>Handbuch zum MIDI-Tool</b></a></p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const piLink=()=>{$("midi-pi").href="midi-handbuch.html#"+tr("k6","en-k6")};piLink();addEventListener("sprache",piLink);
+/* MIDI-Tool: Setup, Mac-Datei und SD-Karten-Abbild tragen die Version im Namen. Erst beim Klick wird GitHub nach der neuesten gefragt, vorher geht nichts dorthin. Klappt das nicht, gilt der feste Link */
+for(const a of document.querySelectorAll("#midi-dl a[data-endung]"))a.addEventListener("click",async e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();let url=a.href;const [vorn,hinten]=a.dataset.endung.includes("*")?a.dataset.endung.split("*"):["",a.dataset.endung];
+  try{const x=await fetch("https://api.github.com/repos/DerHoffmann/DigiHub-Tracker-Remote-Midi-Tool/releases/latest",{signal:AbortSignal.timeout(4000)}).then(r=>r.json());
+    const f=x.assets.find(f=>f.name.includes(vorn)&&f.name.endsWith(hinten));if(f&&f.browser_download_url.startsWith("https://github.com/DerHoffmann/"))url=f.browser_download_url}catch(e){}
+  location.href=url});
+}
+</script>
