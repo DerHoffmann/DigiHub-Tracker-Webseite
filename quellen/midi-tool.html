@@ -19,6 +19,7 @@
 <section class="band soft"><div class="in"><h2>Welche Pulte gehen?</h2>
 <p>Getestet ist es mit dem Akai APC mini mk2 und dem Ableton Push der ersten Generation. Profile für 14 weitere Geräte sind dabei, aber noch nicht am echten Gerät getestet.</p>
 <p>Du brauchst den Tracker ab Version 1.63 mit eingeschaltetem Modul „Remote MIDI“. Drehregler und Display am Ableton Push brauchen Version 1.68 oder neuer.</p>
+<p>Läuft ein blauer oder lila Ring über dein Pult? <a id="midi-ring" href="midi-handbuch.html#k12-1">Das bedeutet der Ring</a></p>
 <p class="mut">Der Raspberry Pi ist zum Teil nur simuliert getestet, zum Beispiel das Scannen des Codes.</p></div></section>
 
 <section class="band" id="laden"><div class="in"><h2>Remote Midi Tool herunterladen</h2>
@@ -33,7 +34,7 @@
 <script>
 {
 const $=i=>document.getElementById(i);
-const piLink=()=>{$("midi-pi").href="midi-handbuch.html#"+tr("k6","en-k6")};piLink();addEventListener("sprache",piLink);
+const piLink=()=>{$("midi-pi").href="midi-handbuch.html#"+tr("k6","en-k6");$("midi-ring").href="midi-handbuch.html#"+tr("k12-1","en-k12-1")};piLink();addEventListener("sprache",piLink);
 /* MIDI-Tool: Setup, Mac-Datei und SD-Karten-Abbild tragen die Version im Namen. Erst beim Klick wird GitHub nach der neuesten gefragt, vorher geht nichts dorthin. Klappt das nicht, gilt der feste Link */
 for(const a of document.querySelectorAll("#midi-dl a[data-endung]"))a.addEventListener("click",async e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;

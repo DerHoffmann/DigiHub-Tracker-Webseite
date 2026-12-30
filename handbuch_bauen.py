@@ -50,7 +50,9 @@ MIDI_STYLE = """
 .pult span{display:flex;align-items:center;justify-content:center;height:42px;border-radius:5px;background:#2b3240;color:#fff;font-size:13px;font-weight:700;line-height:1.05;text-align:center}
 .pult .r{width:22px;height:22px;border-radius:50%;align-self:center;background:#1f5b38}.pult .b{height:18px;border-radius:9px;background:#6b2430}
 .pult .start{background:#167a41}.pult .stop{background:#c62838}.pult .s{background:#2f5fd8}.pult .z{background:#b0560f}.pult .f{background:#8b2d38}.pult .w{background:#7d6b10}.pult .e{background:#27438f}.pult .frei{background:#e8ecf2;color:#222}
-@media(max-width:560px){.weg{flex-direction:column;gap:8px}.bilder figure{flex-basis:100%}.hb .pdf .btn{width:100%;justify-content:center}
+.ringe{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}.ringe figure{margin:0;flex:0 1 310px}.ringe figcaption{margin-top:10px}.ringe .btn{flex:none;margin:0}.ringe .halt{flex-basis:100%}
+.ring{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:14px;border-radius:10px;background:#18191c}.ring i{aspect-ratio:1;border-radius:4px;background:#2c2e33}.ring .a{background:#28d7ff}.ring .b{background:#2a8195}.ring .c{background:#2f4395}.ring .d{background:#2d375e}.ring.lila .a{background:#ff50c8}.ring.lila .b{background:#953e7a}.ring.lila .c{background:#613495}.ring.lila .d{background:#452f5e}
+@media(max-width:560px){.ringe figure{flex-basis:100%}.weg{flex-direction:column;gap:8px}.bilder figure{flex-basis:100%}.hb .pdf .btn{width:100%;justify-content:center}
 .pult{grid-template-columns:repeat(8,minmax(0,1fr)) 12px;gap:3px;width:100%;padding:8px}.pult span{height:34px;font-size:10px;border-radius:4px}.pult .r{width:12px;height:12px}.pult .b{height:10px}
 .pult span:nth-child(-n+8){height:70px;font-size:12px;writing-mode:vertical-rl;transform:rotate(180deg)}}
 """
@@ -244,6 +246,14 @@ addEventListener("hashchange",springe);addEventListener("DOMContentLoaded",()=>s
 const schmal=matchMedia("(max-width:820px)"),falten=()=>{for(const d of document.querySelectorAll(".hb details"))d.open=!schmal.matches};
 falten();schmal.addEventListener("change",falten);
 for(const d of document.querySelectorAll(".hb details"))d.addEventListener("click",e=>{if(schmal.matches&&e.target.closest("a"))d.open=false});
+/* Der Ring auf dem Pult, gerechnet wie in pult/warten.py des Tools: 2 Tasten je Sekunde, Schweif 2,4 Tasten, 1,2 s Pause */
+for(const g of document.querySelectorAll(".ringe")){
+  const de=g.closest(".teil").lang==="de",weg=n=>Math.hypot(n%8-3.5,(n>>3)-3.5)-Math.SQRT1_2,dauer=(weg(0)+2.4)/2+1.2;
+  let an=!matchMedia("(prefers-reduced-motion:reduce)").matches,da=false,t=1.25,uhr=0;
+  const male=()=>{const r=t%dauer*2;for(const ring of g.querySelectorAll(".ring"))[...ring.children].forEach((f,n)=>{const w=weg(n),h=r-w;f.className=h<0||h>=2.4?"":h<1?(w<1.2?"a":"b"):h<1.7?"c":"d"})};
+  const zeile=document.createElement("div"),knopf=document.createElement("button");zeile.className="halt";knopf.className="btn";knopf.type="button";zeile.append(knopf);g.append(zeile);
+  const los=()=>{clearInterval(uhr);if(an&&da)uhr=setInterval(()=>{t+=.05;male()},50);knopf.textContent=an?(de?"Animation anhalten":"Pause animation"):(de?"Animation abspielen":"Play animation")};
+  knopf.onclick=()=>{an=!an;los()};new IntersectionObserver(e=>{da=e[e.length-1].isIntersecting;los()}).observe(g);los()}
 /* Suche: im Inhaltsverzeichnis bleiben nur die Abschnitte stehen, in denen alle Woerter vorkommen */
 for(const t of teile){const feld=t.querySelector(".suche input");if(!feld)continue;
   const links=[...t.querySelectorAll("aside nav a")],texte=new Map;let id="";

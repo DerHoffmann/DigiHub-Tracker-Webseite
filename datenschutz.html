@@ -289,6 +289,7 @@ const EN={"Entwurf: Diese Webseite ist noch nicht fertig. Die Zahlen in der Stat
 "Welche Pulte gehen?":"Which desks work?",
 "Getestet ist es mit dem Akai APC mini mk2 und dem Ableton Push der ersten Generation. Profile für 14 weitere Geräte sind dabei, aber noch nicht am echten Gerät getestet.":"It has been tested with the Akai APC mini mk2 and the first generation Ableton Push. Profiles for 14 more devices are included but not yet tested on the real devices.",
 "Du brauchst den Tracker ab Version 1.63 mit eingeschaltetem Modul „Remote MIDI“. Drehregler und Display am Ableton Push brauchen Version 1.68 oder neuer.":"You need tracker version 1.63 or later with the “Remote MIDI” module switched on. The knobs and display of the Ableton Push need version 1.68 or later.",
+"Läuft ein blauer oder lila Ring über dein Pult?":"Is a blue or purple ring moving across your desk?","Das bedeutet der Ring":"What the ring means",
 "Der Raspberry Pi ist zum Teil nur simuliert getestet, zum Beispiel das Scannen des Codes.":"The Raspberry Pi has partly been tested in simulation only, for example scanning the code.",
 "Remote Midi Tool herunterladen":"Download the Remote Midi Tool",
 "Fertiges Abbild für die SD-Karte, etwa 590 MB. Einrichten mit dem Handy, ohne Terminal":"Ready-made image for the SD card, about 590 MB. Set it up with your phone, no terminal needed",
@@ -360,6 +361,14 @@ addEventListener("hashchange",springe);addEventListener("DOMContentLoaded",()=>s
 const schmal=matchMedia("(max-width:820px)"),falten=()=>{for(const d of document.querySelectorAll(".hb details"))d.open=!schmal.matches};
 falten();schmal.addEventListener("change",falten);
 for(const d of document.querySelectorAll(".hb details"))d.addEventListener("click",e=>{if(schmal.matches&&e.target.closest("a"))d.open=false});
+/* Der Ring auf dem Pult, gerechnet wie in pult/warten.py des Tools: 2 Tasten je Sekunde, Schweif 2,4 Tasten, 1,2 s Pause */
+for(const g of document.querySelectorAll(".ringe")){
+  const de=g.closest(".teil").lang==="de",weg=n=>Math.hypot(n%8-3.5,(n>>3)-3.5)-Math.SQRT1_2,dauer=(weg(0)+2.4)/2+1.2;
+  let an=!matchMedia("(prefers-reduced-motion:reduce)").matches,da=false,t=1.25,uhr=0;
+  const male=()=>{const r=t%dauer*2;for(const ring of g.querySelectorAll(".ring"))[...ring.children].forEach((f,n)=>{const w=weg(n),h=r-w;f.className=h<0||h>=2.4?"":h<1?(w<1.2?"a":"b"):h<1.7?"c":"d"})};
+  const zeile=document.createElement("div"),knopf=document.createElement("button");zeile.className="halt";knopf.className="btn";knopf.type="button";zeile.append(knopf);g.append(zeile);
+  const los=()=>{clearInterval(uhr);if(an&&da)uhr=setInterval(()=>{t+=.05;male()},50);knopf.textContent=an?(de?"Animation anhalten":"Pause animation"):(de?"Animation abspielen":"Play animation")};
+  knopf.onclick=()=>{an=!an;los()};new IntersectionObserver(e=>{da=e[e.length-1].isIntersecting;los()}).observe(g);los()}
 /* Suche: im Inhaltsverzeichnis bleiben nur die Abschnitte stehen, in denen alle Woerter vorkommen */
 for(const t of teile){const feld=t.querySelector(".suche input");if(!feld)continue;
   const links=[...t.querySelectorAll("aside nav a")],texte=new Map;let id="";
